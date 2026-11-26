@@ -61,6 +61,9 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
       <h2 className="mt-7 mb-2 px-1 font-bold">Trattamento</h2>
       <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
         <Row label="Inizio">{formatDateMedium(p.start_date)}</Row>
+        <Row label="Fine">
+          {p.end_date ? formatDateMedium(p.end_date) : <span className="text-grafite">Nessuna scadenza</span>}
+        </Row>
         <Row label="Prossimo controllo">
           {p.next_checkup ? (
             <span className={checkupSoon && active ? "font-bold text-ambra" : undefined}>

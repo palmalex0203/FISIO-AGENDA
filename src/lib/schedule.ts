@@ -10,7 +10,7 @@ import type { Patient, PatientSlot, SessionRow, SessionStatus } from "./types";
 
 export type SchedulePatient = Pick<
   Patient,
-  "id" | "first_name" | "last_name" | "phone" | "address" | "condition" | "start_date" | "status"
+  "id" | "first_name" | "last_name" | "phone" | "address" | "condition" | "start_date" | "end_date" | "status"
 > & { patient_slots: Pick<PatientSlot, "weekday" | "start_time">[] };
 
 export type SessionException = Pick<
@@ -48,13 +48,14 @@ export function buildOccurrences(
   const result = new Map<string, Occurrence>();
   const inRange = (d: string) => d >= from && d <= to;
 
-  // 1. Le sedute previste dalla regola fissa (solo pazienti in trattamento, dall'inizio in poi)
+  // 1. Le sedute previste dalla regola fissa (solo pazienti in trattamento, fra inizio e fine)
   const days = daysBetween(from, to);
   for (let i = 0; i <= days; i++) {
     const date = addDays(from, i);
     const weekday = weekdayOf(date);
     for (const p of patients) {
       if (p.status !== "attivo" || date < p.start_date) continue;
+      if (p.end_date && date > p.end_date) continue;
       for (const slot of p.patient_slots) {
         if (slot.weekday !== weekday) continue;
         const time = hhmm(slot.start_time);

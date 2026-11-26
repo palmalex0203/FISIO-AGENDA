@@ -16,6 +16,7 @@ export interface Patient {
   condition: string | null;
   notes: string | null;
   start_date: string; // "YYYY-MM-DD"
+  end_date: string | null; // fine trattamento: dopo questa data niente sedute fisse
   next_checkup: string | null; // "YYYY-MM-DD"
   status: PatientStatus;
   created_at: string;

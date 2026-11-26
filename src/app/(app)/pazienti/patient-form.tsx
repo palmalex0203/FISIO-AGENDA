@@ -162,11 +162,19 @@ export function PatientForm({ action, patient, defaultStartDate, cancelHref }: P
             {err("start_date")}
           </label>
           <label className="block">
-            <span className="font-bold">Prossimo controllo</span>
-            <input name="next_checkup" type="date" defaultValue={patient?.next_checkup ?? ""} className={input} {...aria("next_checkup")} />
-            {err("next_checkup")}
+            <span className="font-bold">Fine</span>
+            <input name="end_date" type="date" defaultValue={patient?.end_date ?? ""} className={input} {...aria("end_date")} />
+            {err("end_date")}
           </label>
         </div>
+        <p className="-mt-3 text-[0.9375rem] text-grafite">
+          Dopo la data di fine le sedute non compaiono più. Lasciala vuota se non c&apos;è scadenza.
+        </p>
+        <label className="block">
+          <span className="font-bold">Prossimo controllo</span>
+          <input name="next_checkup" type="date" defaultValue={patient?.next_checkup ?? ""} className={input} {...aria("next_checkup")} />
+          {err("next_checkup")}
+        </label>
 
         <fieldset>
           <legend className="font-bold">Stato</legend>

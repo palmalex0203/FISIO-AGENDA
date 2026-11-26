@@ -9,7 +9,7 @@ export async function getOccurrences(from: string, to: string) {
   const [patients, exceptions] = await Promise.all([
     supabase
       .from("patients")
-      .select("id, first_name, last_name, phone, address, condition, start_date, status, patient_slots(weekday, start_time)")
+      .select("id, first_name, last_name, phone, address, condition, start_date, end_date, status, patient_slots(weekday, start_time)")
       .returns<SchedulePatient[]>(),
     supabase
       .from("sessions")

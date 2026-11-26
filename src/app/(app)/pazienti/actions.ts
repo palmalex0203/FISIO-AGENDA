@@ -10,6 +10,7 @@ export type PatientField =
   | "last_name"
   | "phone"
   | "start_date"
+  | "end_date"
   | "next_checkup"
   | "slots";
 
@@ -56,6 +57,7 @@ export async function savePatient(
     condition: text(formData, "condition"),
     notes: text(formData, "notes"),
     start_date: text(formData, "start_date"),
+    end_date: text(formData, "end_date"),
     next_checkup: text(formData, "next_checkup"),
     status: text(formData, "status") === "concluso" ? "concluso" : "attivo",
   };
@@ -68,6 +70,11 @@ export async function savePatient(
     fieldErrors.phone = "Usa solo numeri, spazi e + iniziale.";
   }
   if (!isISODate(data.start_date)) fieldErrors.start_date = "Scegli la data di inizio.";
+  if (data.end_date && !isISODate(data.end_date)) {
+    fieldErrors.end_date = "La data di fine non è valida.";
+  } else if (data.end_date && isISODate(data.start_date) && data.end_date < data.start_date) {
+    fieldErrors.end_date = "La fine viene prima dell'inizio.";
+  }
   if (data.next_checkup && !isISODate(data.next_checkup)) {
     fieldErrors.next_checkup = "La data del controllo non è valida.";
   }
