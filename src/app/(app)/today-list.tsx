@@ -34,7 +34,7 @@ export function TodayList({ occurrences, today }: { occurrences: Occurrence[]; t
     return (
       <p className="rounded-2xl border border-dashed border-linea bg-foglio px-4 py-6 text-grafite">
         Nessuna seduta oggi. Le sedute dei prossimi giorni sono in{" "}
-        <Link href="/agenda" className="text-eucalipto underline underline-offset-4">
+        <Link href="/agenda" className="text-primario underline underline-offset-4">
           Agenda
         </Link>
         .
@@ -99,7 +99,7 @@ function SessionCard({
     <li
       className={`flex gap-4 rounded-2xl border p-4 ${
         isNext
-          ? "border-eucalipto bg-foglio shadow-[0_0_0_1px_var(--eucalipto)]"
+          ? "border-primario bg-foglio shadow-[0_0_0_1px_var(--primario)]"
           : done || cancelled
             ? "border-linea bg-carta"
             : "border-linea bg-foglio"
@@ -113,7 +113,7 @@ function SessionCard({
         >
           {o.time}
         </p>
-        {isNext && <p className="mt-1.5 text-[0.8125rem] font-bold text-eucalipto">Prossima</p>}
+        {isNext && <p className="mt-1.5 text-[0.8125rem] font-bold text-primario">Prossima</p>}
       </div>
 
       <div className="min-w-0 flex-1">
@@ -130,7 +130,7 @@ function SessionCard({
           <p className="mt-2 text-grafite">Annullata</p>
         ) : done ? (
           <div className="mt-2 flex flex-wrap items-center gap-x-3">
-            <p className="flex items-center gap-1.5 font-bold text-eucalipto">
+            <p className="flex items-center gap-1.5 font-bold text-turchese">
               <CheckIcon />
               Fatta
             </p>
@@ -150,14 +150,14 @@ function SessionCard({
                   href={mapsHref(o.patient.address)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="-ml-0.5 flex min-h-11 items-center gap-2 text-eucalipto"
+                  className="-ml-0.5 flex min-h-11 items-center gap-2 text-primario"
                 >
                   <PinIcon />
                   <span className="underline underline-offset-4">{o.patient.address}</span>
                 </a>
               )}
               {o.patient.phone && (
-                <a href={phoneHref(o.patient.phone)} className="-ml-0.5 flex min-h-11 items-center gap-2 text-eucalipto">
+                <a href={phoneHref(o.patient.phone)} className="-ml-0.5 flex min-h-11 items-center gap-2 text-primario">
                   <SmallPhoneIcon />
                   <span className="cifre underline underline-offset-4">{o.patient.phone}</span>
                 </a>
@@ -168,8 +168,8 @@ function SessionCard({
               onClick={() => onChange("fatta")}
               className={`mt-3 flex min-h-13 w-full items-center justify-center gap-2 rounded-xl text-lg font-bold transition-colors ${
                 isNext
-                  ? "bg-eucalipto text-white hover:bg-eucalipto-scuro"
-                  : "bg-salvia text-eucalipto-scuro hover:bg-[#cfe2db]"
+                  ? "bg-primario text-white hover:bg-primario-scuro"
+                  : "bg-primario-tenue text-primario-scuro hover:bg-[#d0dff0]"
               }`}
             >
               <CheckIcon />

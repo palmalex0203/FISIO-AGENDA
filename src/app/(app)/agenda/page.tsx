@@ -5,7 +5,7 @@ import { getOccurrences } from "@/lib/sessions";
 import { AgendaWeek } from "./agenda-week";
 
 const navBtn =
-  "flex h-12 w-12 items-center justify-center rounded-xl border border-linea bg-foglio text-inchiostro hover:border-eucalipto hover:text-eucalipto";
+  "flex h-12 w-12 items-center justify-center rounded-xl border border-linea bg-foglio text-inchiostro hover:border-primario hover:text-primario";
 
 export default async function AgendaPage({
   searchParams,
@@ -43,7 +43,7 @@ export default async function AgendaPage({
         {monday !== thisMonday && (
           <Link
             href="/agenda"
-            className="mt-2 flex min-h-11 items-center justify-center text-eucalipto underline underline-offset-4"
+            className="mt-2 flex min-h-11 items-center justify-center text-primario underline underline-offset-4"
           >
             Torna a questa settimana
           </Link>

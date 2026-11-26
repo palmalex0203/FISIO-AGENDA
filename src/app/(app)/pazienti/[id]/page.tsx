@@ -77,7 +77,7 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
       <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
         <Row label="Telefono">
           {p.phone ? (
-            <a href={phoneHref(p.phone)} className="cifre text-eucalipto underline-offset-4 hover:underline">
+            <a href={phoneHref(p.phone)} className="cifre text-primario underline-offset-4 hover:underline">
               {p.phone}
             </a>
           ) : (
@@ -90,7 +90,7 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
               href={mapsHref(p.address)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-eucalipto underline-offset-4 hover:underline"
+              className="text-primario underline-offset-4 hover:underline"
             >
               {p.address}
             </a>

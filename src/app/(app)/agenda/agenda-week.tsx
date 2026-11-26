@@ -39,7 +39,7 @@ export function AgendaWeek({
           <section key={day} aria-labelledby={`day-${day}`}>
             <h2
               id={`day-${day}`}
-              className={`mb-2 flex items-baseline gap-2 px-1 first-letter:uppercase ${isToday ? "text-eucalipto" : ""}`}
+              className={`mb-2 flex items-baseline gap-2 px-1 first-letter:uppercase ${isToday ? "text-primario" : ""}`}
             >
               <span className="font-bold first-letter:uppercase">{formatDateLong(day)}</span>
               {isToday && <span className="text-[0.875rem] font-bold">oggi</span>}
@@ -49,7 +49,7 @@ export function AgendaWeek({
             ) : (
               <ul
                 className={`divide-y divide-linea overflow-hidden rounded-2xl border bg-foglio ${
-                  isToday ? "border-eucalipto" : "border-linea"
+                  isToday ? "border-primario" : "border-linea"
                 }`}
               >
                 {list.map((o) => (
@@ -72,7 +72,7 @@ export function AgendaWeek({
 
 function statusLabel(o: Occurrence): { text: string; className: string } | null {
   if (o.status === "annullata") return { text: "Annullata", className: "text-grafite" };
-  if (o.status === "fatta") return { text: "Fatta", className: "text-eucalipto" };
+  if (o.status === "fatta") return { text: "Fatta", className: "text-turchese" };
   if (o.moved) return { text: "Spostata", className: "text-ambra" };
   return null;
 }
@@ -170,7 +170,7 @@ function AgendaItem({
                     step={300}
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className={`${inputBase} cifre h-12 w-32`}
+                    className={`${inputBase} cifre h-12 w-32!`}
                   />
                 </label>
               </div>
@@ -185,7 +185,7 @@ function AgendaItem({
                 <button
                   type="submit"
                   disabled={pending}
-                  className="min-h-12 rounded-xl bg-eucalipto font-bold text-white disabled:opacity-60"
+                  className="min-h-12 rounded-xl bg-primario font-bold text-white disabled:opacity-60"
                 >
                   {pending ? "Salvataggio…" : "Sposta seduta"}
                 </button>
@@ -235,7 +235,7 @@ function AgendaItem({
               )}
               <Link
                 href={`/pazienti/${o.patient.id}`}
-                className="col-span-2 flex min-h-11 items-center justify-center text-eucalipto underline underline-offset-4"
+                className="col-span-2 flex min-h-11 items-center justify-center text-primario underline underline-offset-4"
               >
                 Apri la scheda di {o.patient.first_name}
               </Link>
@@ -249,4 +249,4 @@ function AgendaItem({
 
 const panelBtn =
   "flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-linea bg-foglio px-3 font-bold " +
-  "transition-colors hover:border-eucalipto disabled:opacity-60";
+  "transition-colors hover:border-primario disabled:opacity-60";

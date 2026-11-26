@@ -32,7 +32,7 @@ export default async function PazientiPage() {
       <Link
         href="/pazienti/nuovo"
         aria-label="Aggiungi paziente"
-        className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-eucalipto text-white shadow-[0_6px_16px_-4px_rgb(35_84_74/0.55)] transition-colors hover:bg-eucalipto-scuro"
+        className="fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-primario text-white shadow-[0_6px_16px_-4px_rgb(8_58_114/0.45)] transition-colors hover:bg-primario-scuro"
       >
         <span className="scale-125">
           <PlusIcon />

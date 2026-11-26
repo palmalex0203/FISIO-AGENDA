@@ -78,12 +78,12 @@ export function TabBar() {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 text-[0.8125rem] ${
-                  active ? "font-bold text-eucalipto" : "text-grafite"
+                  active ? "font-bold text-primario" : "text-grafite"
                 }`}
               >
                 <span
                   className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
-                    active ? "bg-salvia" : ""
+                    active ? "bg-primario-tenue" : ""
                   }`}
                 >
                   <span className="h-6 w-6">{tab.icon}</span>

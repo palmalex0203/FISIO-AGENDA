@@ -5,8 +5,8 @@ import { login, type LoginState } from "./actions";
 
 const field =
   "mt-1.5 block h-14 w-full rounded-xl border border-linea bg-foglio px-4 text-[1.0625rem] " +
-  "text-inchiostro placeholder:text-grafite/60 focus:border-eucalipto focus:outline-none " +
-  "focus:ring-2 focus:ring-eucalipto/30";
+  "text-inchiostro placeholder:text-grafite/60 focus:border-primario focus:outline-none " +
+  "focus:ring-2 focus:ring-primario/30";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
@@ -48,7 +48,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-14 w-full rounded-xl bg-eucalipto text-lg font-bold text-white transition-colors hover:bg-eucalipto-scuro disabled:opacity-70"
+        className="h-14 w-full rounded-xl bg-primario text-lg font-bold text-white transition-colors hover:bg-primario-scuro disabled:opacity-70"
       >
         {pending ? "Accesso in corso…" : "Entra"}
       </button>

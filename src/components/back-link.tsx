@@ -5,7 +5,7 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
   return (
     <Link
       href={href}
-      className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-1 rounded-lg pr-3 pl-1 text-eucalipto hover:underline"
+      className="-ml-2 mb-3 inline-flex min-h-11 items-center gap-1 rounded-lg pr-3 pl-1 text-primario hover:underline"
     >
       <BackIcon />
       {children}

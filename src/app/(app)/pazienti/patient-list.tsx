@@ -60,7 +60,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
       </label>
 
       {!q && (
-        <div role="group" aria-label="Mostra" className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-salvia/70 p-1">
+        <div role="group" aria-label="Mostra" className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-primario-tenue/70 p-1">
           {FILTERS.map((f) => (
             <button
               key={f.value}
@@ -100,7 +100,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
                   </p>
                   {p.condition && <p className="truncate text-grafite">{p.condition}</p>}
                   {p.status === "attivo" && (
-                    <p className="cifre mt-0.5 text-[0.9375rem] text-eucalipto">
+                    <p className="cifre mt-0.5 text-[0.9375rem] text-primario">
                       {scheduleSummary(p.patient_slots)}
                     </p>
                   )}

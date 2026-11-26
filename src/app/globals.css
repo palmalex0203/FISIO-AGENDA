@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
 /*
-  Palette "studio di giorno": colori freddi e calmi, presi da un ambulatorio
-  luminoso. Un solo colore forte (eucalipto) per le azioni, l'ambra solo per
-  ciò che scade presto (controlli entro 7 giorni).
+  Palette presa dal logo: blu per le azioni e la struttura, turchese per ciò
+  che è fatto (come la spunta del logo), ambra solo per ciò che scade presto
+  (controlli entro 7 giorni). Fondo grigio-azzurro chiaro, calmo e leggibile.
 */
 :root {
-  --carta: #f3f6f4;        /* sfondo pagina */
-  --foglio: #ffffff;       /* superfici: schede, campi */
-  --inchiostro: #1c2b27;   /* testo principale */
-  --grafite: #55665f;      /* testo secondario */
-  --linea: #d5deda;        /* bordi e separatori */
-  --eucalipto: #2e6b5e;    /* azioni, scheda attiva */
-  --eucalipto-scuro: #23544a;
-  --salvia: #dceae5;       /* sfondi tenui dell'azione */
-  --ambra: #9a5b0b;        /* testo "in scadenza" */
-  --ambra-tenue: #fbeed6;  /* sfondo "in scadenza" */
+  --carta: #f3f6f9;          /* sfondo pagina */
+  --foglio: #ffffff;         /* superfici: schede, campi */
+  --inchiostro: #13233b;     /* testo principale, blu notte */
+  --grafite: #52627a;        /* testo secondario */
+  --linea: #d6dee8;          /* bordi e separatori */
+  --primario: #0b4a8f;       /* azioni, scheda attiva: il blu del logo */
+  --primario-scuro: #083a72;
+  --primario-tenue: #e1ebf6; /* sfondi tenui delle azioni */
+  --turchese: #0b7d84;       /* sedute fatte: il turchese del logo, scurito per leggerlo */
+  --turchese-tenue: #dcf2f1;
+  --ambra: #9a5b0b;          /* testo "in scadenza" */
+  --ambra-tenue: #fbeed6;    /* sfondo "in scadenza" */
   --errore: #a3352b;
 }
 
@@ -25,9 +27,11 @@
   --color-inchiostro: var(--inchiostro);
   --color-grafite: var(--grafite);
   --color-linea: var(--linea);
-  --color-eucalipto: var(--eucalipto);
-  --color-eucalipto-scuro: var(--eucalipto-scuro);
-  --color-salvia: var(--salvia);
+  --color-primario: var(--primario);
+  --color-primario-scuro: var(--primario-scuro);
+  --color-primario-tenue: var(--primario-tenue);
+  --color-turchese: var(--turchese);
+  --color-turchese-tenue: var(--turchese-tenue);
   --color-ambra: var(--ambra);
   --color-ambra-tenue: var(--ambra-tenue);
   --color-errore: var(--errore);
@@ -52,7 +56,7 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--eucalipto);
+  outline: 3px solid var(--primario);
   outline-offset: 2px;
 }
 

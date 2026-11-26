@@ -115,7 +115,7 @@ export function PatientForm({ action, patient, defaultStartDate, cancelHref }: P
               aria-pressed={schedule.has(d.n)}
               aria-label={d.long}
               onClick={() => toggleDay(d.n)}
-              className="min-h-12 rounded-xl border border-linea bg-foglio text-[0.9375rem] capitalize text-grafite transition-colors aria-pressed:border-eucalipto aria-pressed:bg-eucalipto aria-pressed:font-bold aria-pressed:text-white"
+              className="min-h-12 rounded-xl border border-linea bg-foglio text-[0.9375rem] capitalize text-grafite transition-colors aria-pressed:border-primario aria-pressed:bg-primario aria-pressed:font-bold aria-pressed:text-white"
             >
               {d.short}
             </button>
@@ -138,7 +138,7 @@ export function PatientForm({ action, patient, defaultStartDate, cancelHref }: P
                     required
                     value={start_time}
                     onChange={(e) => setTime(weekday, e.target.value)}
-                    className={`${inputBase} cifre mt-0 h-12 w-36 shrink-0 text-center font-bold`}
+                    className={`${inputBase} cifre mt-0 h-12 w-36! shrink-0 text-center font-bold`}
                   />
                 </li>
               );
@@ -170,11 +170,11 @@ export function PatientForm({ action, patient, defaultStartDate, cancelHref }: P
 
         <fieldset>
           <legend className="font-bold">Stato</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-salvia/70 p-1">
+          <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-primario-tenue/70 p-1">
             {(["attivo", "concluso"] as const).map((value) => (
               <label
                 key={value}
-                className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg text-grafite has-checked:bg-foglio has-checked:font-bold has-checked:text-inchiostro has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-eucalipto"
+                className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg text-grafite has-checked:bg-foglio has-checked:font-bold has-checked:text-inchiostro has-checked:shadow-sm has-focus-visible:outline-3 has-focus-visible:outline-primario"
               >
                 <input
                   type="radio"

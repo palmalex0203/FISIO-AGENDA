@@ -10,7 +10,7 @@ export function ContactActions({ phone, address }: { phone: string | null; addre
   return (
     <div className="flex gap-3">
       {phone && (
-        <a href={phoneHref(phone)} className={`${big} bg-salvia text-eucalipto-scuro hover:bg-[#cfe2db]`}>
+        <a href={phoneHref(phone)} className={`${big} bg-primario-tenue text-primario-scuro hover:bg-[#d0dff0]`}>
           <PhoneIcon />
           Chiama
         </a>
@@ -20,7 +20,7 @@ export function ContactActions({ phone, address }: { phone: string | null; addre
           href={mapsHref(address)}
           target="_blank"
           rel="noopener noreferrer"
-          className={`${big} bg-eucalipto text-white hover:bg-eucalipto-scuro`}
+          className={`${big} bg-primario text-white hover:bg-primario-scuro`}
         >
           <NavigateIcon />
           Naviga

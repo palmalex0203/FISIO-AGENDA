@@ -16,7 +16,7 @@ type Tone = "overdue" | "soon" | "later" | "none";
 const TONES: Record<Tone, { tile: string; card: string; when: string }> = {
   overdue: { tile: "bg-errore/10 text-errore", card: "border-errore/30", when: "text-errore font-bold" },
   soon: { tile: "bg-ambra-tenue text-ambra", card: "border-ambra/35", when: "text-ambra font-bold" },
-  later: { tile: "bg-salvia text-eucalipto-scuro", card: "border-linea", when: "text-grafite" },
+  later: { tile: "bg-primario-tenue text-primario-scuro", card: "border-linea", when: "text-grafite" },
   none: { tile: "", card: "border-linea", when: "text-grafite" },
 };
 
@@ -130,7 +130,7 @@ function CheckupItem({ p, tone, today }: { p: Base; tone: Tone; today: string })
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="min-h-11 shrink-0 rounded-xl px-3 text-[0.9375rem] font-bold text-eucalipto hover:bg-salvia"
+            className="min-h-11 shrink-0 rounded-xl px-3 text-[0.9375rem] font-bold text-primario hover:bg-primario-tenue"
           >
             {p.next_checkup ? "Cambia" : "Fissa data"}
           </button>
@@ -176,7 +176,7 @@ function CheckupItem({ p, tone, today }: { p: Base; tone: Tone; today: string })
             <button
               type="submit"
               disabled={pending || !date}
-              className="min-h-12 rounded-xl bg-eucalipto font-bold text-white disabled:opacity-60"
+              className="min-h-12 rounded-xl bg-primario font-bold text-white disabled:opacity-60"
             >
               {pending ? "Salvataggio…" : "Salva data"}
             </button>
