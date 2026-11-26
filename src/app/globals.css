@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/*
+  Palette "studio di giorno": colori freddi e calmi, presi da un ambulatorio
+  luminoso. Un solo colore forte (eucalipto) per le azioni, l'ambra solo per
+  ciò che scade presto (controlli entro 7 giorni).
+*/
+:root {
+  --carta: #f3f6f4;        /* sfondo pagina */
+  --foglio: #ffffff;       /* superfici: schede, campi */
+  --inchiostro: #1c2b27;   /* testo principale */
+  --grafite: #55665f;      /* testo secondario */
+  --linea: #d5deda;        /* bordi e separatori */
+  --eucalipto: #2e6b5e;    /* azioni, scheda attiva */
+  --eucalipto-scuro: #23544a;
+  --salvia: #dceae5;       /* sfondi tenui dell'azione */
+  --ambra: #9a5b0b;        /* testo "in scadenza" */
+  --ambra-tenue: #fbeed6;  /* sfondo "in scadenza" */
+  --errore: #a3352b;
+}
+
+@theme inline {
+  --color-carta: var(--carta);
+  --color-foglio: var(--foglio);
+  --color-inchiostro: var(--inchiostro);
+  --color-grafite: var(--grafite);
+  --color-linea: var(--linea);
+  --color-eucalipto: var(--eucalipto);
+  --color-eucalipto-scuro: var(--eucalipto-scuro);
+  --color-salvia: var(--salvia);
+  --color-ambra: var(--ambra);
+  --color-ambra-tenue: var(--ambra-tenue);
+  --color-errore: var(--errore);
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--carta);
+  color: var(--inchiostro);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem; /* 17px: si legge bene anche camminando */
+  line-height: 1.5;
+}
+
+/* Gli orari si allineano in colonna */
+.cifre {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 3px solid var(--eucalipto);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

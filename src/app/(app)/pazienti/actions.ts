@@ -1,0 +1,121 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { isISODate } from "@/lib/dates";
+
+export type PatientField =
+  | "first_name"
+  | "last_name"
+  | "phone"
+  | "start_date"
+  | "next_checkup"
+  | "slots";
+
+export type PatientFormState = {
+  error?: string;
+  fieldErrors?: Partial<Record<PatientField, string>>;
+};
+
+type Slot = { weekday: number; start_time: string };
+
+const text = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
+
+function parseSlots(raw: string): Slot[] | null {
+  try {
+    const value: unknown = JSON.parse(raw || "[]");
+    if (!Array.isArray(value)) return null;
+    const slots = value.map((s) => ({
+      weekday: Number((s as Slot).weekday),
+      start_time: String((s as Slot).start_time),
+    }));
+    const valid = slots.every(
+      (s) => Number.isInteger(s.weekday) && s.weekday >= 1 && s.weekday <= 7 && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.start_time),
+    );
+    const uniqueDays = new Set(slots.map((s) => s.weekday)).size === slots.length;
+    return valid && uniqueDays ? slots : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Crea (id vuoto) o aggiorna un paziente con i suoi orari fissi, poi apre la sua scheda. */
+export async function savePatient(
+  patientId: string | null,
+  _prev: PatientFormState,
+  formData: FormData,
+): Promise<PatientFormState> {
+  const { supabase } = await requireUser();
+
+  const data = {
+    first_name: text(formData, "first_name"),
+    last_name: text(formData, "last_name"),
+    phone: text(formData, "phone"),
+    address: text(formData, "address"),
+    condition: text(formData, "condition"),
+    notes: text(formData, "notes"),
+    start_date: text(formData, "start_date"),
+    next_checkup: text(formData, "next_checkup"),
+    status: text(formData, "status") === "concluso" ? "concluso" : "attivo",
+  };
+  const slots = parseSlots(text(formData, "slots"));
+
+  const fieldErrors: PatientFormState["fieldErrors"] = {};
+  if (!data.first_name) fieldErrors.first_name = "Scrivi il nome.";
+  if (!data.last_name) fieldErrors.last_name = "Scrivi il cognome.";
+  if (data.phone && !/^\+?[\d\s().-]{6,20}$/.test(data.phone)) {
+    fieldErrors.phone = "Usa solo numeri, spazi e + iniziale.";
+  }
+  if (!isISODate(data.start_date)) fieldErrors.start_date = "Scegli la data di inizio.";
+  if (data.next_checkup && !isISODate(data.next_checkup)) {
+    fieldErrors.next_checkup = "La data del controllo non è valida.";
+  }
+  if (!slots) fieldErrors.slots = "Controlla gli orari: ogni giorno scelto deve avere un orario.";
+
+  if (Object.keys(fieldErrors).length > 0) {
+    return { error: "Alcuni campi sono da sistemare.", fieldErrors };
+  }
+
+  const { data: savedId, error } = await supabase.rpc("save_patient", {
+    p_id: patientId,
+    p_data: data,
+    p_slots: slots,
+  });
+
+  if (error || typeof savedId !== "string") {
+    return { error: "Salvataggio non riuscito. Controlla la connessione e riprova." };
+  }
+
+  revalidatePath("/", "layout");
+  redirect(`/pazienti/${savedId}`);
+}
+
+/** Cambia (o toglie, con stringa vuota) la data del prossimo controllo. */
+export async function updateCheckup(patientId: string, date: string): Promise<{ error?: string }> {
+  if (date && !isISODate(date)) return { error: "Scegli una data valida." };
+  const { supabase } = await requireUser();
+  const { error, count } = await supabase
+    .from("patients")
+    .update({ next_checkup: date || null }, { count: "exact" })
+    .eq("id", patientId);
+  if (error || count !== 1) return { error: "Non salvato: controlla la connessione e riprova." };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+/** Cancella definitivamente il paziente: con lui spariscono orari fissi e sedute registrate. */
+export async function deletePatient(patientId: string): Promise<{ error?: string }> {
+  const { supabase } = await requireUser();
+  const { error, count } = await supabase
+    .from("patients")
+    .delete({ count: "exact" })
+    .eq("id", patientId);
+
+  if (error || count !== 1) {
+    return { error: "Eliminazione non riuscita. Controlla la connessione e riprova." };
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/pazienti");
+}
