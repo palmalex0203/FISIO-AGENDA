@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { BackIcon, ChevronIcon } from "@/components/icons";
 import { addDays, formatWeekRange, isISODate, mondayOf, todayISO } from "@/lib/dates";
+import { fullName } from "@/lib/format";
+import { missingSessions } from "@/lib/schedule";
 import { getOccurrences } from "@/lib/sessions";
 import { AgendaWeek } from "./agenda-week";
 
@@ -17,7 +19,8 @@ export default async function AgendaPage({
   const thisMonday = mondayOf(today);
   const monday = settimana && isISODate(settimana) ? mondayOf(settimana) : thisMonday;
   const sunday = addDays(monday, 6);
-  const { occurrences, error } = await getOccurrences(monday, sunday);
+  const { occurrences, patients, error } = await getOccurrences(monday, sunday);
+  const toRecover = missingSessions(patients, occurrences, monday, sunday);
 
   const weekHref = (m: string) => (m === thisMonday ? "/agenda" : `/agenda?settimana=${m}`);
   const count = occurrences.filter((o) => o.status !== "annullata").length;
@@ -55,7 +58,29 @@ export default async function AgendaPage({
           {error}
         </p>
       ) : (
-        <AgendaWeek monday={monday} today={today} occurrences={occurrences} />
+        <>
+          {toRecover.length > 0 && (
+            <section
+              aria-labelledby="da-recuperare"
+              className="mb-6 rounded-2xl border border-ambra/35 bg-ambra-tenue px-4 py-3"
+            >
+              <h2 id="da-recuperare" className="font-bold text-ambra">
+                Da recuperare in questa settimana
+              </h2>
+              <ul className="mt-1">
+                {toRecover.map(({ patient, missing }) => (
+                  <li key={patient.id}>
+                    {fullName(patient)}: {missing === 1 ? "1 seduta" : `${missing} sedute`}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-[0.9375rem] text-grafite">
+                Apri la seduta annullata e usa «Sposta» per rifarla in un altro giorno della settimana.
+              </p>
+            </section>
+          )}
+          <AgendaWeek monday={monday} today={today} occurrences={occurrences} />
+        </>
       )}
     </>
   );

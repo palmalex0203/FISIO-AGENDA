@@ -20,8 +20,16 @@ export async function getOccurrences(from: string, to: string) {
   ]);
 
   if (patients.error || exceptions.error) {
-    return { occurrences: [], error: "Non riesco a caricare le sedute. Controlla la connessione e ricarica." };
+    return {
+      occurrences: [],
+      patients: [],
+      error: "Non riesco a caricare le sedute. Controlla la connessione e ricarica.",
+    };
   }
 
-  return { occurrences: buildOccurrences(patients.data, exceptions.data, from, to), error: null };
+  return {
+    occurrences: buildOccurrences(patients.data, exceptions.data, from, to),
+    patients: patients.data,
+    error: null,
+  };
 }

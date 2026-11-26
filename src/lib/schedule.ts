@@ -38,6 +38,41 @@ export type Occurrence = {
 export const occurrenceKey = (patientId: string, plannedDate: string, plannedTime: string) =>
   `${patientId}|${plannedDate}|${plannedTime}`;
 
+/** Il paziente ha una seduta fissa prevista in quella data? (attivo, fra inizio e fine, giorno giusto) */
+function plannedSlotsOn(p: SchedulePatient, date: string): number {
+  if (p.status !== "attivo" || date < p.start_date) return 0;
+  if (p.end_date && date > p.end_date) return 0;
+  const weekday = weekdayOf(date);
+  return p.patient_slots.filter((s) => s.weekday === weekday).length;
+}
+
+export type MissingSessions = { patient: SchedulePatient; missing: number };
+
+/**
+ * Regola degli accessi settimanali: ogni settimana un paziente deve fare tante sedute
+ * quante ne prevedono i suoi giorni fissi. Restituisce chi, nel periodo, ne ha meno
+ * (per sedute annullate o spostate fuori dalla settimana): sono quelle da recuperare.
+ */
+export function missingSessions(
+  patients: SchedulePatient[],
+  occurrences: Occurrence[],
+  from: string,
+  to: string,
+): MissingSessions[] {
+  const days = daysBetween(from, to);
+  const result: MissingSessions[] = [];
+  for (const p of patients) {
+    let expected = 0;
+    for (let i = 0; i <= days; i++) expected += plannedSlotsOn(p, addDays(from, i));
+    if (expected === 0) continue;
+    const held = occurrences.filter(
+      (o) => o.patient.id === p.id && o.status !== "annullata" && o.date >= from && o.date <= to,
+    ).length;
+    if (held < expected) result.push({ patient: p, missing: expected - held });
+  }
+  return result.sort((a, b) => a.patient.last_name.localeCompare(b.patient.last_name));
+}
+
 export function buildOccurrences(
   patients: SchedulePatient[],
   exceptions: SessionException[],
@@ -54,8 +89,7 @@ export function buildOccurrences(
     const date = addDays(from, i);
     const weekday = weekdayOf(date);
     for (const p of patients) {
-      if (p.status !== "attivo" || date < p.start_date) continue;
-      if (p.end_date && date > p.end_date) continue;
+      if (plannedSlotsOn(p, date) === 0) continue;
       for (const slot of p.patient_slots) {
         if (slot.weekday !== weekday) continue;
         const time = hhmm(slot.start_time);
