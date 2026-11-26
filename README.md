@@ -30,6 +30,12 @@ e senza login non si vede niente.
 Copia `.env.example` in `.env.local` e incolla i due valori del punto 6.
 Su Vercel vanno messe le stesse due variabili in **Settings → Environment Variables**.
 
+## Pubblicazione
+
+- Online su https://fisio-agenda-pi.vercel.app (Vercel, team PROFOR, progetto `fisio-agenda`).
+- Ogni push su `main` del repository GitHub viene pubblicato da Vercel in automatico.
+- Le funzioni girano a Francoforte (`fra1` in `vercel.json`), vicino al database Supabase (eu-central-1).
+
 ## Comandi
 
 ```
