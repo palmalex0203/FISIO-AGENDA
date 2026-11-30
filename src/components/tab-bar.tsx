@@ -45,6 +45,15 @@ const TABS: Tab[] = [
     ),
   },
   {
+    href: "/accessi",
+    label: "Accessi",
+    icon: (
+      <svg viewBox="0 0 24 24" {...stroke}>
+        <path d="M5 20v-6M12 20V9M19 20V4" />
+      </svg>
+    ),
+  },
+  {
     href: "/controlli",
     label: "Controlli",
     icon: (
@@ -69,7 +78,7 @@ export function TabBar() {
       aria-label="Sezioni"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-foglio/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map((tab) => {
           const active = isActive(pathname, tab.href);
           return (

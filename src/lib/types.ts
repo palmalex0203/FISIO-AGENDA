@@ -18,6 +18,8 @@ export interface Patient {
   start_date: string; // "YYYY-MM-DD"
   end_date: string | null; // fine trattamento: dopo questa data niente sedute fisse
   next_checkup: string | null; // "YYYY-MM-DD"
+  total_visits: number | null; // accessi autorizzati dal PAI
+  visits_before: number; // accessi già fatti prima di usare l'app
   status: PatientStatus;
   created_at: string;
   updated_at: string;

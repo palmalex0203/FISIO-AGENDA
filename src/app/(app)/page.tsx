@@ -7,7 +7,7 @@ import { TodayList } from "./today-list";
 
 export default async function OggiPage() {
   const today = todayISO();
-  const { occurrences, error } = await getOccurrences(today, today);
+  const { occurrences, stats, error } = await getOccurrences(today, today);
 
   return (
     <>
@@ -27,7 +27,7 @@ export default async function OggiPage() {
           {error}
         </p>
       ) : (
-        <TodayList occurrences={occurrences} today={today} />
+        <TodayList occurrences={occurrences} stats={stats} today={today} />
       )}
     </>
   );

@@ -7,11 +7,20 @@ import { formatDateLong } from "@/lib/dates";
 import { fullName, mapsHref, phoneHref } from "@/lib/format";
 import type { Occurrence } from "@/lib/schedule";
 import type { SessionStatus } from "@/lib/types";
+import type { VisitStats } from "@/lib/visits";
 import { setSessionStatus } from "./session-actions";
 
 type Change = { key: string; status: SessionStatus };
 
-export function TodayList({ occurrences, today }: { occurrences: Occurrence[]; today: string }) {
+export function TodayList({
+  occurrences,
+  stats,
+  today,
+}: {
+  occurrences: Occurrence[];
+  stats: Record<string, VisitStats>;
+  today: string;
+}) {
   const [error, setError] = useState<string>();
   // Il tocco si vede subito; se il salvataggio fallisce lo stato torna com'era
   const [shown, applyChange] = useOptimistic(occurrences, (state, change: Change) =>
@@ -64,6 +73,7 @@ export function TodayList({ occurrences, today }: { occurrences: Occurrence[]; t
           <SessionCard
             key={o.key}
             o={o}
+            visits={stats[o.patient.id]}
             today={today}
             isNext={o.key === nextKey}
             onChange={(status) => change(o, status)}
@@ -82,11 +92,13 @@ function movedNote(o: Occurrence, today: string): string | null {
 
 function SessionCard({
   o,
+  visits,
   today,
   isNext,
   onChange,
 }: {
   o: Occurrence;
+  visits: VisitStats | undefined;
   today: string;
   isNext: boolean;
   onChange: (status: SessionStatus) => void;
@@ -124,6 +136,12 @@ function SessionCard({
           {fullName(o.patient)}
         </Link>
         {o.patient.condition && <p className="text-grafite">{o.patient.condition}</p>}
+        {visits && visits.total !== null && (
+          <p className="cifre text-[0.9375rem] text-grafite">
+            Accessi fatti: {visits.done} di {visits.total}
+            {visits.remaining === 0 && <span className="font-bold text-ambra">, finiti</span>}
+          </p>
+        )}
         {note && <p className="mt-0.5 text-[0.9375rem] text-ambra">{note}</p>}
 
         {cancelled ? (

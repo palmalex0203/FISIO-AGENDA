@@ -2,7 +2,6 @@ import Link from "next/link";
 import { BackIcon, ChevronIcon } from "@/components/icons";
 import { addDays, formatWeekRange, isISODate, mondayOf, todayISO } from "@/lib/dates";
 import { fullName } from "@/lib/format";
-import { missingSessions } from "@/lib/schedule";
 import { getOccurrences } from "@/lib/sessions";
 import { AgendaWeek } from "./agenda-week";
 
@@ -19,8 +18,7 @@ export default async function AgendaPage({
   const thisMonday = mondayOf(today);
   const monday = settimana && isISODate(settimana) ? mondayOf(settimana) : thisMonday;
   const sunday = addDays(monday, 6);
-  const { occurrences, patients, error } = await getOccurrences(monday, sunday);
-  const toRecover = missingSessions(patients, occurrences, monday, sunday);
+  const { occurrences, toRecover, error } = await getOccurrences(monday, sunday);
 
   const weekHref = (m: string) => (m === thisMonday ? "/agenda" : `/agenda?settimana=${m}`);
   const count = occurrences.filter((o) => o.status !== "annullata").length;

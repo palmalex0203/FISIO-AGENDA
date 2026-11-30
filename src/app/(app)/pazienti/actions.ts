@@ -12,6 +12,8 @@ export type PatientField =
   | "start_date"
   | "end_date"
   | "next_checkup"
+  | "total_visits"
+  | "visits_before"
   | "slots";
 
 export type PatientFormState = {
@@ -59,6 +61,8 @@ export async function savePatient(
     start_date: text(formData, "start_date"),
     end_date: text(formData, "end_date"),
     next_checkup: text(formData, "next_checkup"),
+    total_visits: text(formData, "total_visits"),
+    visits_before: text(formData, "visits_before"),
     status: text(formData, "status") === "concluso" ? "concluso" : "attivo",
   };
   const slots = parseSlots(text(formData, "slots"));
@@ -77,6 +81,12 @@ export async function savePatient(
   }
   if (data.next_checkup && !isISODate(data.next_checkup)) {
     fieldErrors.next_checkup = "La data del controllo non è valida.";
+  }
+  if (data.total_visits && !/^[1-9]\d{0,2}$/.test(data.total_visits)) {
+    fieldErrors.total_visits = "Scrivi un numero da 1 a 999.";
+  }
+  if (data.visits_before && !/^\d{1,3}$/.test(data.visits_before)) {
+    fieldErrors.visits_before = "Scrivi un numero da 0 a 999.";
   }
   if (!slots) fieldErrors.slots = "Controlla gli orari: ogni giorno scelto deve avere un orario.";
 

@@ -170,6 +170,22 @@ export function PatientForm({ action, patient, defaultStartDate, cancelHref }: P
         <p className="-mt-3 text-[0.9375rem] text-grafite">
           Dopo la data di fine le sedute non compaiono più. Lasciala vuota se non c&apos;è scadenza.
         </p>
+        <div className="grid grid-cols-2 gap-4">
+          <label className="block">
+            <span className="font-bold">Accessi previsti</span>
+            <input name="total_visits" inputMode="numeric" autoComplete="off" defaultValue={patient?.total_visits ?? ""} className={`${input} cifre`} {...aria("total_visits")} />
+            {err("total_visits")}
+          </label>
+          <label className="block">
+            <span className="font-bold">Già fatti prima</span>
+            <input name="visits_before" inputMode="numeric" autoComplete="off" defaultValue={patient?.visits_before ?? 0} className={`${input} cifre`} {...aria("visits_before")} />
+            {err("visits_before")}
+          </label>
+        </div>
+        <p className="-mt-3 text-[0.9375rem] text-grafite">
+          Le sedute segnate come fatte si contano da sole. In «Già fatti prima» metti solo quelle
+          fatte senza segnarle nell&apos;app.
+        </p>
         <label className="block">
           <span className="font-bold">Prossimo controllo</span>
           <input name="next_checkup" type="date" defaultValue={patient?.next_checkup ?? ""} className={input} {...aria("next_checkup")} />

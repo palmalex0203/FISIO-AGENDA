@@ -11,6 +11,7 @@ import type { Patient, PatientSlot, SessionRow, SessionStatus } from "./types";
 export type SchedulePatient = Pick<
   Patient,
   "id" | "first_name" | "last_name" | "phone" | "address" | "condition" | "start_date" | "end_date" | "status"
+  | "total_visits" | "visits_before"
 > & { patient_slots: Pick<PatientSlot, "weekday" | "start_time">[] };
 
 export type SessionException = Pick<
@@ -52,12 +53,14 @@ export type MissingSessions = { patient: SchedulePatient; missing: number };
  * Regola degli accessi settimanali: ogni settimana un paziente deve fare tante sedute
  * quante ne prevedono i suoi giorni fissi. Restituisce chi, nel periodo, ne ha meno
  * (per sedute annullate o spostate fuori dalla settimana): sono quelle da recuperare.
+ * `spare`: accessi ancora liberi per paziente; se sono finiti non c'è niente da recuperare.
  */
 export function missingSessions(
   patients: SchedulePatient[],
   occurrences: Occurrence[],
   from: string,
   to: string,
+  spare: Map<string, number>,
 ): MissingSessions[] {
   const days = daysBetween(from, to);
   const result: MissingSessions[] = [];
@@ -68,7 +71,8 @@ export function missingSessions(
     const held = occurrences.filter(
       (o) => o.patient.id === p.id && o.status !== "annullata" && o.date >= from && o.date <= to,
     ).length;
-    if (held < expected) result.push({ patient: p, missing: expected - held });
+    const missing = Math.min(expected - held, spare.get(p.id) ?? Infinity);
+    if (missing > 0) result.push({ patient: p, missing });
   }
   return result.sort((a, b) => a.patient.last_name.localeCompare(b.patient.last_name));
 }

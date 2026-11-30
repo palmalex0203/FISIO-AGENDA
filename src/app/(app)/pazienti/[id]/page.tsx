@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
 import { ContactActions } from "@/components/contact-actions";
+import { VisitProgress } from "@/components/visit-progress";
 import { btnSecondary } from "@/components/ui";
 import { daysBetween, formatDateMedium, hhmm, relativeDay, todayISO, weekdayLong } from "@/lib/dates";
 import { fullName, mapsHref, phoneHref, sessionsPerWeek } from "@/lib/format";
 import { getPatientOr404 } from "@/lib/patients";
+import { getPatientVisits } from "@/lib/sessions";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -18,6 +20,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export default async function PazientePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const p = await getPatientOr404(id);
+  const visits = await getPatientVisits(p.id);
   const active = p.status === "attivo";
   const checkupSoon = p.next_checkup !== null && daysBetween(todayISO(), p.next_checkup) <= 7;
 
@@ -57,6 +60,15 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
           </>
         )}
       </div>
+
+      {visits && (
+        <>
+          <h2 className="mt-7 mb-2 px-1 font-bold">Accessi</h2>
+          <div className="rounded-2xl border border-linea bg-foglio px-4 py-3">
+            <VisitProgress stats={visits} endDate={p.end_date} active={active} />
+          </div>
+        </>
+      )}
 
       <h2 className="mt-7 mb-2 px-1 font-bold">Trattamento</h2>
       <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
