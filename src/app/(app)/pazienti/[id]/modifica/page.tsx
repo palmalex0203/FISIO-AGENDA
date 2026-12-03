@@ -2,14 +2,14 @@ import { BackLink } from "@/components/back-link";
 import { PageHeader } from "@/components/page-header";
 import { todayISO } from "@/lib/dates";
 import { fullName } from "@/lib/format";
-import { getPatientOr404 } from "@/lib/patients";
+import { getCooperatives, getPatientOr404 } from "@/lib/patients";
 import { savePatient } from "../../actions";
 import { PatientForm } from "../../patient-form";
 import { DeletePatient } from "./delete-patient";
 
 export default async function ModificaPazientePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const patient = await getPatientOr404(id);
+  const [patient, cooperatives] = await Promise.all([getPatientOr404(id), getCooperatives()]);
 
   return (
     <>
@@ -18,6 +18,7 @@ export default async function ModificaPazientePage({ params }: { params: Promise
       <PatientForm
         action={savePatient.bind(null, patient.id)}
         patient={patient}
+        cooperatives={cooperatives}
         defaultStartDate={todayISO()}
         cancelHref={`/pazienti/${patient.id}`}
       />

@@ -32,7 +32,7 @@ const loadSchedule = cache(async () => {
     supabase
       .from("patients")
       .select(
-        "id, first_name, last_name, phone, address, condition, start_date, end_date, status, total_visits, visits_before, patient_slots(weekday, start_time)",
+        "id, first_name, last_name, phone, address, condition, start_date, end_date, status, total_visits, visits_before, cooperative, patient_slots(weekday, start_time)",
       )
       .order("last_name")
       .returns<SchedulePatient[]>(),

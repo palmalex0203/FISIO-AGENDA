@@ -20,6 +20,7 @@ export interface Patient {
   next_checkup: string | null; // "YYYY-MM-DD"
   total_visits: number | null; // accessi autorizzati dal PAI
   visits_before: number; // accessi già fatti prima di usare l'app
+  cooperative: string | null; // cooperativa per cui si segue il paziente
   status: PatientStatus;
   created_at: string;
   updated_at: string;

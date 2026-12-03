@@ -11,13 +11,15 @@ import type { PatientField, PatientFormState } from "./actions";
 type Props = {
   action: (prev: PatientFormState, formData: FormData) => Promise<PatientFormState>;
   patient?: PatientWithSlots;
+  /** Cooperative già usate, proposte mentre si scrive. */
+  cooperatives: string[];
   defaultStartDate: string;
   cancelHref: string;
 };
 
 const DEFAULT_TIME = "09:00";
 
-export function PatientForm({ action, patient, defaultStartDate, cancelHref }: Props) {
+export function PatientForm({ action, patient, cooperatives, defaultStartDate, cancelHref }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const [status, setStatus] = useState<PatientStatus>(patient?.status ?? "attivo");
   // giorno della settimana → orario "HH:MM"
@@ -100,6 +102,28 @@ export function PatientForm({ action, patient, defaultStartDate, cancelHref }: P
         <label className="block">
           <span className="font-bold">Patologia</span>
           <input name="condition" defaultValue={patient?.condition ?? ""} autoComplete="off" className={input} />
+        </label>
+        <label className="block">
+          <span className="font-bold">Cooperativa</span>
+          <input
+            name="cooperative"
+            list="cooperative-usate"
+            maxLength={120}
+            defaultValue={patient?.cooperative ?? ""}
+            autoComplete="off"
+            autoCapitalize="words"
+            className={input}
+          />
+          <datalist id="cooperative-usate">
+            {cooperatives.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+          {cooperatives.length > 0 && (
+            <span className="mt-1 block text-[0.9375rem] text-grafite">
+              Scegli tra quelle già usate o scrivine una nuova.
+            </span>
+          )}
         </label>
       </section>
 

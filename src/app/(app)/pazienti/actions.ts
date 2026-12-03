@@ -57,6 +57,7 @@ export async function savePatient(
     phone: text(formData, "phone"),
     address: text(formData, "address"),
     condition: text(formData, "condition"),
+    cooperative: text(formData, "cooperative").replace(/\s+/g, " ").slice(0, 120),
     notes: text(formData, "notes"),
     start_date: text(formData, "start_date"),
     end_date: text(formData, "end_date"),

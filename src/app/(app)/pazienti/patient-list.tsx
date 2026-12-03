@@ -29,7 +29,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
   const shown = patients.filter((p) => {
     if (!q) return p.status === status;
     const haystack = normalize(
-      [p.first_name, p.last_name, p.condition, p.address, p.phone].filter(Boolean).join(" "),
+      [p.first_name, p.last_name, p.condition, p.cooperative, p.address, p.phone].filter(Boolean).join(" "),
     );
     return q.split(/\s+/).every((word) => haystack.includes(word));
   });
@@ -53,7 +53,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nome, patologia o indirizzo"
+          placeholder="Nome, patologia, cooperativa…"
           enterKeyHint="search"
           className={`${inputBase} mt-0 h-12 pl-11`}
         />
@@ -99,6 +99,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
                     )}
                   </p>
                   {p.condition && <p className="truncate text-grafite">{p.condition}</p>}
+                  {p.cooperative && <p className="truncate text-[0.9375rem] text-grafite">{p.cooperative}</p>}
                   {p.status === "attivo" && (
                     <p className="cifre mt-0.5 text-[0.9375rem] text-primario">
                       {scheduleSummary(p.patient_slots)}
