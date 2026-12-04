@@ -32,8 +32,13 @@ export interface PatientSlot {
   patient_id: string;
   weekday: Weekday;
   start_time: string; // "HH:MM:SS"
+  /** Da quando vale l'orario (null = dall'inizio del trattamento). */
+  valid_from: string | null;
+  /** Fino a quando vale (null = è l'orario attuale). */
+  valid_to: string | null;
 }
 
+/** Paziente con i soli orari attuali (quelli con valid_to vuoto). */
 export type PatientWithSlots = Patient & {
   patient_slots: Pick<PatientSlot, "weekday" | "start_time">[];
 };

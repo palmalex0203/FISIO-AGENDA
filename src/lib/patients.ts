@@ -20,6 +20,7 @@ export async function getPatientOr404(id: string): Promise<PatientWithSlots> {
   const { data } = await supabase
     .from("patients")
     .select("*, patient_slots(weekday, start_time)")
+    .is("patient_slots.valid_to", null) // solo gli orari attuali, non quelli delle settimane passate
     .eq("id", id)
     .maybeSingle<PatientWithSlots>();
   if (!data) notFound();

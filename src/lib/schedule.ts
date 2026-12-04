@@ -12,7 +12,22 @@ export type SchedulePatient = Pick<
   Patient,
   "id" | "first_name" | "last_name" | "phone" | "address" | "condition" | "start_date" | "end_date" | "status"
   | "total_visits" | "visits_before" | "cooperative"
-> & { patient_slots: Pick<PatientSlot, "weekday" | "start_time">[] };
+> & { patient_slots: Pick<PatientSlot, "weekday" | "start_time" | "valid_from" | "valid_to">[] };
+
+type Slot = SchedulePatient["patient_slots"][number];
+
+/**
+ * Gli orari fissi validi in quella data, nel giorno giusto della settimana.
+ * Un orario cambiato vale solo da quando è stato cambiato: le settimane passate restano come erano.
+ */
+function slotsOn(p: SchedulePatient, date: string, weekday: number): Slot[] {
+  return p.patient_slots.filter(
+    (s) =>
+      s.weekday === weekday &&
+      (s.valid_from === null || date >= s.valid_from) &&
+      (s.valid_to === null || date <= s.valid_to),
+  );
+}
 
 export type SessionException = Pick<
   SessionRow,
@@ -43,8 +58,7 @@ export const occurrenceKey = (patientId: string, plannedDate: string, plannedTim
 function plannedSlotsOn(p: SchedulePatient, date: string): number {
   if (p.status !== "attivo" || date < p.start_date) return 0;
   if (p.end_date && date > p.end_date) return 0;
-  const weekday = weekdayOf(date);
-  return p.patient_slots.filter((s) => s.weekday === weekday).length;
+  return slotsOn(p, date, weekdayOf(date)).length;
 }
 
 export type MissingSessions = { patient: SchedulePatient; missing: number };
@@ -94,8 +108,7 @@ export function buildOccurrences(
     const weekday = weekdayOf(date);
     for (const p of patients) {
       if (plannedSlotsOn(p, date) === 0) continue;
-      for (const slot of p.patient_slots) {
-        if (slot.weekday !== weekday) continue;
+      for (const slot of slotsOn(p, date, weekday)) {
         const time = hhmm(slot.start_time);
         const key = occurrenceKey(p.id, date, time);
         result.set(key, {

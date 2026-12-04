@@ -10,6 +10,7 @@ export default async function PazientiPage() {
   const { data, error } = await supabase
     .from("patients")
     .select("*, patient_slots(weekday, start_time)")
+    .is("patient_slots.valid_to", null) // solo gli orari attuali
     .order("last_name")
     .order("first_name")
     .returns<PatientWithSlots[]>();
