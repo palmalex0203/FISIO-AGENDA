@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { isISODate } from "@/lib/dates";
+import { cleanFiscalCode, isValidFiscalCode } from "@/lib/fiscal-code";
 
 export type PatientField =
   | "first_name"
   | "last_name"
+  | "fiscal_code"
   | "phone"
   | "start_date"
   | "end_date"
@@ -58,6 +60,7 @@ export async function savePatient(
     address: text(formData, "address"),
     condition: text(formData, "condition"),
     cooperative: text(formData, "cooperative").replace(/\s+/g, " ").slice(0, 120),
+    fiscal_code: cleanFiscalCode(text(formData, "fiscal_code")),
     notes: text(formData, "notes"),
     start_date: text(formData, "start_date"),
     end_date: text(formData, "end_date"),
@@ -71,6 +74,11 @@ export async function savePatient(
   const fieldErrors: PatientFormState["fieldErrors"] = {};
   if (!data.first_name) fieldErrors.first_name = "Scrivi il nome.";
   if (!data.last_name) fieldErrors.last_name = "Scrivi il cognome.";
+  if (data.fiscal_code && data.fiscal_code.length !== 16) {
+    fieldErrors.fiscal_code = "Il codice fiscale ha 16 caratteri.";
+  } else if (data.fiscal_code && !isValidFiscalCode(data.fiscal_code)) {
+    fieldErrors.fiscal_code = "Il codice fiscale non torna: controlla lettere e numeri.";
+  }
   if (data.phone && !/^\+?[\d\s().-]{6,20}$/.test(data.phone)) {
     fieldErrors.phone = "Usa solo numeri, spazi e + iniziale.";
   }

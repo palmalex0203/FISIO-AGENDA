@@ -29,7 +29,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
   const shown = patients.filter((p) => {
     if (!q) return p.status === status;
     const haystack = normalize(
-      [p.first_name, p.last_name, p.condition, p.cooperative, p.address, p.phone].filter(Boolean).join(" "),
+      [p.first_name, p.last_name, p.condition, p.cooperative, p.address, p.phone, p.fiscal_code].filter(Boolean).join(" "),
     );
     return q.split(/\s+/).every((word) => haystack.includes(word));
   });

@@ -93,6 +93,13 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
 
       <h2 className="mt-7 mb-2 px-1 font-bold">Contatti</h2>
       <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
+        <Row label="Codice fiscale">
+          {p.fiscal_code ? (
+            <span className="cifre tracking-wider select-all">{p.fiscal_code}</span>
+          ) : (
+            <span className="text-grafite">Non indicato</span>
+          )}
+        </Row>
         <Row label="Telefono">
           {p.phone ? (
             <a href={phoneHref(p.phone)} className="cifre text-primario underline-offset-4 hover:underline">

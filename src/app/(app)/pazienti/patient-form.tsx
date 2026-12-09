@@ -90,6 +90,21 @@ export function PatientForm({ action, patient, cooperatives, defaultStartDate, c
           </label>
         </div>
         <label className="block">
+          <span className="font-bold">Codice fiscale</span>
+          <input
+            name="fiscal_code"
+            defaultValue={patient?.fiscal_code ?? ""}
+            maxLength={20}
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
+            className={`${input} cifre uppercase tracking-wider`}
+            {...aria("fiscal_code")}
+          />
+          {err("fiscal_code")}
+        </label>
+        <label className="block">
           <span className="font-bold">Telefono</span>
           <input name="phone" type="tel" inputMode="tel" defaultValue={patient?.phone ?? ""} autoComplete="off" placeholder="+39 …" className={`${input} cifre`} {...aria("phone")} />
           {err("phone")}
