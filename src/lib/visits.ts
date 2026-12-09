@@ -24,11 +24,16 @@ export type VisitStats = {
 /** Senza data di fine si guarda avanti al massimo di questi giorni. */
 const HORIZON_DAYS = 400;
 
-/** Un nuovo ciclo inizia con una nuova data di inizio: le sedute fatte prima non contano più. */
+/**
+ * Un nuovo ciclo inizia con una nuova data di inizio: le sedute fatte prima non contano più.
+ * Conta però una seduta del ciclo anticipata a prima dell'inizio (prevista dopo, fatta prima).
+ */
 function doneVisits(p: SchedulePatient, exceptions: SessionException[]): number {
+  const inCycle = (e: SessionException) =>
+    e.date >= p.start_date || (e.planned_date !== null && e.planned_date >= p.start_date);
   return (
     p.visits_before +
-    exceptions.filter((e) => e.patient_id === p.id && e.status === "fatta" && e.date >= p.start_date).length
+    exceptions.filter((e) => e.patient_id === p.id && e.status === "fatta" && inCycle(e)).length
   );
 }
 
