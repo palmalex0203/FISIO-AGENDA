@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { isISODate } from "@/lib/dates";
+import { isISODate, todayISO } from "@/lib/dates";
 import { cleanFiscalCode, isValidFiscalCode } from "@/lib/fiscal-code";
 
 export type PatientField =
   | "first_name"
   | "last_name"
   | "fiscal_code"
+  | "birth_date"
   | "phone"
   | "start_date"
   | "end_date"
@@ -61,6 +62,7 @@ export async function savePatient(
     condition: text(formData, "condition"),
     cooperative: text(formData, "cooperative").replace(/\s+/g, " ").slice(0, 120),
     fiscal_code: cleanFiscalCode(text(formData, "fiscal_code")),
+    birth_date: text(formData, "birth_date"),
     notes: text(formData, "notes"),
     start_date: text(formData, "start_date"),
     end_date: text(formData, "end_date"),
@@ -78,6 +80,9 @@ export async function savePatient(
     fieldErrors.fiscal_code = "Il codice fiscale ha 16 caratteri.";
   } else if (data.fiscal_code && !isValidFiscalCode(data.fiscal_code)) {
     fieldErrors.fiscal_code = "Il codice fiscale non torna: controlla lettere e numeri.";
+  }
+  if (data.birth_date && (!isISODate(data.birth_date) || data.birth_date < "1900-01-01" || data.birth_date > todayISO())) {
+    fieldErrors.birth_date = "La data di nascita non è valida.";
   }
   if (data.phone && !/^\+?[\d\s().-]{6,20}$/.test(data.phone)) {
     fieldErrors.phone = "Usa solo numeri, spazi e + iniziale.";

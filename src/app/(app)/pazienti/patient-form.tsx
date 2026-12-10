@@ -89,21 +89,35 @@ export function PatientForm({ action, patient, cooperatives, defaultStartDate, c
             {err("last_name")}
           </label>
         </div>
-        <label className="block">
-          <span className="font-bold">Codice fiscale</span>
-          <input
-            name="fiscal_code"
-            defaultValue={patient?.fiscal_code ?? ""}
-            maxLength={20}
-            autoComplete="off"
-            autoCapitalize="characters"
-            autoCorrect="off"
-            spellCheck={false}
-            className={`${input} cifre uppercase tracking-wider`}
-            {...aria("fiscal_code")}
-          />
-          {err("fiscal_code")}
-        </label>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <label className="block">
+            <span className="font-bold">Codice fiscale</span>
+            <input
+              name="fiscal_code"
+              defaultValue={patient?.fiscal_code ?? ""}
+              maxLength={20}
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              className={`${input} cifre uppercase tracking-wider`}
+              {...aria("fiscal_code")}
+            />
+            {err("fiscal_code")}
+          </label>
+          <label className="block">
+            <span className="font-bold">Data di nascita</span>
+            <input
+              name="birth_date"
+              type="date"
+              min="1900-01-01"
+              defaultValue={patient?.birth_date ?? ""}
+              className={input}
+              {...aria("birth_date")}
+            />
+            {err("birth_date")}
+          </label>
+        </div>
         <label className="block">
           <span className="font-bold">Telefono</span>
           <input name="phone" type="tel" inputMode="tel" defaultValue={patient?.phone ?? ""} autoComplete="off" placeholder="+39 …" className={`${input} cifre`} {...aria("phone")} />

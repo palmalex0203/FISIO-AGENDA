@@ -95,6 +95,12 @@ export function dateParts(iso: string): { day: string; month: string } {
   return { day: String(d.getUTCDate()), month: shortMonthFmt.format(d).replace(".", "") };
 }
 
+/** Anni compiuti alla data `today`. */
+export function ageOn(birth: string, today: string): number {
+  const years = Number(today.slice(0, 4)) - Number(birth.slice(0, 4));
+  return today.slice(5) < birth.slice(5) ? years - 1 : years;
+}
+
 /** "10:00:00" → "10:00" */
 export function hhmm(time: string): string {
   return time.slice(0, 5);

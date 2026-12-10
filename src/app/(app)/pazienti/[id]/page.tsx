@@ -3,7 +3,7 @@ import { BackLink } from "@/components/back-link";
 import { ContactActions } from "@/components/contact-actions";
 import { VisitProgress } from "@/components/visit-progress";
 import { btnSecondary } from "@/components/ui";
-import { daysBetween, formatDateMedium, hhmm, relativeDay, todayISO, weekdayLong } from "@/lib/dates";
+import { ageOn, daysBetween, formatDateMedium, hhmm, relativeDay, todayISO, weekdayLong } from "@/lib/dates";
 import { fullName, mapsHref, phoneHref, sessionsPerWeek } from "@/lib/format";
 import { getPatientOr404 } from "@/lib/patients";
 import { getPatientVisits } from "@/lib/sessions";
@@ -93,6 +93,16 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
 
       <h2 className="mt-7 mb-2 px-1 font-bold">Contatti</h2>
       <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
+        <Row label="Data di nascita">
+          {p.birth_date ? (
+            <>
+              {formatDateMedium(p.birth_date)}
+              <span className="text-grafite"> ({ageOn(p.birth_date, todayISO())} anni)</span>
+            </>
+          ) : (
+            <span className="text-grafite">Non indicata</span>
+          )}
+        </Row>
         <Row label="Codice fiscale">
           {p.fiscal_code ? (
             <span className="cifre tracking-wider select-all">{p.fiscal_code}</span>

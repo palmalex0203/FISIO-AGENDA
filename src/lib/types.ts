@@ -22,6 +22,7 @@ export interface Patient {
   visits_before: number; // accessi già fatti prima di usare l'app
   cooperative: string | null; // cooperativa per cui si segue il paziente
   fiscal_code: string | null; // codice fiscale, 16 caratteri maiuscoli
+  birth_date: string | null; // "YYYY-MM-DD"
   status: PatientStatus;
   created_at: string;
   updated_at: string;
