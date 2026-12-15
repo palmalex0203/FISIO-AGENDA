@@ -118,3 +118,25 @@ export const WEEKDAYS: { n: Weekday; short: string; long: string }[] = [
 
 export const weekdayShort = (n: number) => WEEKDAYS[n - 1]?.short ?? "?";
 export const weekdayLong = (n: number) => WEEKDAYS[n - 1]?.long ?? "?";
+
+const monthFmt = fmt({ month: "long", year: "numeric" });
+
+/** "dicembre 2026" */
+export function formatMonth(iso: string): string {
+  return monthFmt.format(toUTCNoon(`${iso.slice(0, 7)}-01`));
+}
+
+/** Primo e ultimo giorno del mese che contiene il giorno. */
+export function monthRange(iso: string): { from: string; to: string } {
+  const from = `${iso.slice(0, 7)}-01`;
+  const next = toUTCNoon(from);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  return { from, to: addDays(next.toISOString().slice(0, 10), -1) };
+}
+
+/** Il primo giorno del mese spostato di `months` (anche negativo). */
+export function addMonths(iso: string, months: number): string {
+  const d = toUTCNoon(`${iso.slice(0, 7)}-01`);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 10);
+}

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { requireUser } from "./auth";
 import { todayISO } from "./dates";
 import { buildOccurrences, missingSessions, type SchedulePatient, type SessionException } from "./schedule";
+import { buildSummary } from "./summary";
 import { limitToRemaining, visitStats, type VisitStats } from "./visits";
 
 const LOAD_ERROR = "Non riesco a caricare le sedute. Controlla la connessione e ricarica.";
@@ -32,7 +33,7 @@ const loadSchedule = cache(async () => {
     supabase
       .from("patients")
       .select(
-        "id, first_name, last_name, phone, address, condition, start_date, end_date, status, total_visits, visits_before, cooperative, patient_slots(weekday, start_time, valid_from, valid_to)",
+        "id, first_name, last_name, phone, address, condition, start_date, end_date, status, total_visits, visits_before, cooperative, fiscal_code, patient_slots(weekday, start_time, valid_from, valid_to)",
       )
       .order("last_name")
       .returns<SchedulePatient[]>(),
@@ -73,6 +74,13 @@ export async function getVisits() {
       .map((patient) => ({ patient, stats: visitStats(patient, loaded.exceptions, today) })),
     error: null,
   };
+}
+
+/** Gli accessi fatti fra `from` e `to`, raggruppati per cooperativa. */
+export async function getSummary(from: string, to: string) {
+  const loaded = await loadSchedule();
+  if (!loaded) return { groups: [], total: 0, error: LOAD_ERROR };
+  return { ...buildSummary(loaded.patients, loaded.exceptions, from, to), error: null };
 }
 
 /** Gli accessi di un paziente, null se non si riescono a caricare. */

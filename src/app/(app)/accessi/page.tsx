@@ -33,6 +33,17 @@ export default async function AccessiPage() {
     <>
       <PageHeader title="Accessi" subtitle="Si contano da soli quando segni una seduta come fatta" />
 
+      <div className="mb-6 grid grid-cols-2 gap-2">
+        <Link href="/accessi/riepilogo?periodo=settimana" className="scheda tocco flex min-h-14 flex-col justify-center px-4 py-2">
+          <span className="font-bold text-primario">Riepilogo</span>
+          <span className="text-[0.9375rem] text-grafite">della settimana</span>
+        </Link>
+        <Link href="/accessi/riepilogo?periodo=mese" className="scheda tocco flex min-h-14 flex-col justify-center px-4 py-2">
+          <span className="font-bold text-primario">Riepilogo</span>
+          <span className="text-[0.9375rem] text-grafite">del mese</span>
+        </Link>
+      </div>
+
       {error ? (
         <p role="alert" className="rounded-xl bg-errore/10 px-4 py-3 text-errore">
           {error}

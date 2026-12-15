@@ -76,7 +76,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Sezioni"
-      className="fixed inset-x-0 bottom-0 z-20 bg-foglio/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_rgb(19_35_59/0.06),0_-8px_24px_-12px_rgb(19_35_59/0.18)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-20 print:hidden bg-foglio/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_rgb(19_35_59/0.06),0_-8px_24px_-12px_rgb(19_35_59/0.18)] backdrop-blur-md"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map((tab) => {

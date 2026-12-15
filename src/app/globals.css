@@ -110,3 +110,10 @@ dialog.pannello::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+}

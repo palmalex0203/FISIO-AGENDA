@@ -11,7 +11,7 @@ import type { Patient, PatientSlot, SessionRow, SessionStatus } from "./types";
 export type SchedulePatient = Pick<
   Patient,
   "id" | "first_name" | "last_name" | "phone" | "address" | "condition" | "start_date" | "end_date" | "status"
-  | "total_visits" | "visits_before" | "cooperative"
+  | "total_visits" | "visits_before" | "cooperative" | "fiscal_code"
 > & { patient_slots: Pick<PatientSlot, "weekday" | "start_time" | "valid_from" | "valid_to">[] };
 
 type Slot = SchedulePatient["patient_slots"][number];
