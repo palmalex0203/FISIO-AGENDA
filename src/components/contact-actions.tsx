@@ -2,7 +2,7 @@ import { NavigateIcon, PhoneIcon } from "./icons";
 import { mapsHref, phoneHref } from "@/lib/format";
 
 const big =
-  "flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl text-lg font-bold transition-colors";
+  "tocco flex min-h-14 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-bold";
 
 /** Due pulsanti grandi: chiama il paziente, avvia la navigazione verso casa sua. */
 export function ContactActions({ phone, address }: { phone: string | null; address: string | null }) {
