@@ -9,10 +9,10 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <header className="mb-6 flex items-start justify-between gap-4">
+    <header className="mb-5 flex items-start justify-between gap-4">
       <div>
-        <h1 className="text-[1.75rem] font-bold leading-tight">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-grafite first-letter:uppercase">{subtitle}</p>}
+        {subtitle && <p className="text-[0.9375rem] font-bold text-grafite first-letter:uppercase">{subtitle}</p>}
+        <h1 className="text-[2rem] leading-tight font-bold tracking-tight">{title}</h1>
       </div>
       {action}
     </header>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useOptimistic, useState } from "react";
-import { CheckIcon, PinIcon, SmallPhoneIcon } from "@/components/icons";
+import { CheckIcon, NavigateIcon, PhoneIcon, PinIcon } from "@/components/icons";
 import { formatDateLong } from "@/lib/dates";
 import { fullName, mapsHref, phoneHref } from "@/lib/format";
 import type { Occurrence } from "@/lib/schedule";
@@ -41,26 +41,40 @@ export function TodayList({
 
   if (shown.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-linea bg-foglio px-4 py-6 text-grafite">
-        Nessuna seduta oggi. Le sedute dei prossimi giorni sono in{" "}
-        <Link href="/agenda" className="text-primario underline underline-offset-4">
-          Agenda
-        </Link>
-        .
-      </p>
+      <div className="scheda px-5 py-8 text-center">
+        <p className="text-lg font-bold">Nessuna seduta oggi</p>
+        <p className="mt-1 text-grafite">
+          Le prossime sono in{" "}
+          <Link href="/agenda" className="font-bold text-primario underline underline-offset-4">
+            Agenda
+          </Link>
+          .
+        </p>
+      </div>
     );
   }
 
   const active = shown.filter((o) => o.status !== "annullata");
   const done = active.filter((o) => o.status === "fatta").length;
-  const nextKey = shown.find((o) => o.status === "programmata")?.key;
+  const next = shown.find((o) => o.status === "programmata");
+  const rest = shown.filter((o) => o !== next);
+  const percent = active.length ? Math.round((done / active.length) * 100) : 0;
 
   return (
     <>
-      <p className="-mt-3 mb-5 text-grafite" aria-live="polite">
-        {active.length === 1 ? "1 seduta" : `${active.length} sedute`}
-        {done > 0 && (done === active.length ? ", tutte fatte" : `, ${done} ${done === 1 ? "fatta" : "fatte"}`)}
-      </p>
+      <div className="mb-5" aria-live="polite">
+        <div className="flex items-baseline justify-between">
+          <p className="font-bold">
+            {done === active.length && active.length > 0
+              ? "Giornata completata"
+              : `${done} di ${active.length} ${active.length === 1 ? "seduta fatta" : "sedute fatte"}`}
+          </p>
+          <p className="cifre text-[0.9375rem] text-grafite">{percent}%</p>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-linea/70">
+          <div className="h-full rounded-full bg-turchese transition-[width] duration-500" style={{ width: `${percent}%` }} />
+        </div>
+      </div>
 
       {error && (
         <p role="alert" className="mb-4 rounded-xl bg-errore/10 px-4 py-3 text-errore">
@@ -68,134 +82,147 @@ export function TodayList({
         </p>
       )}
 
-      <ol className="space-y-3">
-        {shown.map((o) => (
-          <SessionCard
-            key={o.key}
-            o={o}
-            visits={stats[o.patient.id]}
-            today={today}
-            isNext={o.key === nextKey}
-            onChange={(status) => change(o, status)}
-          />
-        ))}
-      </ol>
+      {next && (
+        <NextCard o={next} visits={stats[next.patient.id]} today={today} onDone={() => change(next, "fatta")} />
+      )}
+
+      {rest.length > 0 && (
+        <>
+          <h2 className="mt-7 mb-2 px-1 text-[0.9375rem] font-bold text-grafite">
+            {next ? "Il resto della giornata" : "Sedute di oggi"}
+          </h2>
+          <ol className="scheda divide-y divide-linea/70 overflow-hidden">
+            {rest.map((o) => (
+              <Row key={o.key} o={o} visits={stats[o.patient.id]} today={today} onChange={(s) => change(o, s)} />
+            ))}
+          </ol>
+        </>
+      )}
     </>
   );
 }
 
 function movedNote(o: Occurrence, today: string): string | null {
   if (!o.moved || !o.plannedDate || !o.plannedTime) return null;
-  if (o.plannedDate === today) return `Spostata: era alle ${o.plannedTime}`;
-  return `Spostata: era ${formatDateLong(o.plannedDate)} alle ${o.plannedTime}`;
+  if (o.plannedDate === today) return `Spostata, era alle ${o.plannedTime}`;
+  return `Spostata, era ${formatDateLong(o.plannedDate)} alle ${o.plannedTime}`;
 }
 
-function SessionCard({
+function visitsLabel(v: VisitStats | undefined): string | null {
+  if (!v || v.total === null) return null;
+  return v.remaining === 0 ? `Accessi finiti (${v.done}/${v.total})` : `Accessi fatti ${v.done} di ${v.total}`;
+}
+
+/** La prossima seduta, in grande: tutto quello che serve per andarci e chiuderla. */
+function NextCard({
   o,
   visits,
   today,
-  isNext,
+  onDone,
+}: {
+  o: Occurrence;
+  visits: VisitStats | undefined;
+  today: string;
+  onDone: () => void;
+}) {
+  const note = movedNote(o, today);
+  const v = visitsLabel(visits);
+  const action =
+    "tocco flex min-h-13 flex-1 items-center justify-center gap-2 rounded-2xl font-bold";
+
+  return (
+    <section
+      aria-label="Prossima seduta"
+      className="overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-primario to-primario-scuro p-5 text-white shadow-[0_14px_30px_-14px_rgb(8_58_114/0.7)]"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p className="rounded-full bg-white/15 px-3 py-1 text-[0.8125rem] font-bold tracking-wide uppercase">
+          Prossima
+        </p>
+        <p className="cifre text-[2rem] leading-none font-bold">{o.time}</p>
+      </div>
+
+      <Link href={`/pazienti/${o.patient.id}`} className="mt-4 block">
+        <span className="block text-[1.5rem] leading-tight font-bold">{fullName(o.patient)}</span>
+        {o.patient.condition && (
+          <span className="mt-1 line-clamp-2 block text-white/80">{o.patient.condition}</span>
+        )}
+      </Link>
+      {(v || note) && (
+        <p className="mt-2 text-[0.9375rem] text-white/80">
+          {[v, note].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      {o.patient.address && (
+        <p className="mt-3 flex items-start gap-2 text-white/90">
+          <PinIcon />
+          {o.patient.address}
+        </p>
+      )}
+
+      <div className="mt-5 flex gap-2">
+        {o.patient.address && (
+          <a href={mapsHref(o.patient.address)} target="_blank" rel="noopener noreferrer" className={`${action} bg-white/15 hover:bg-white/25`}>
+            <NavigateIcon />
+            Naviga
+          </a>
+        )}
+        {o.patient.phone && (
+          <a href={phoneHref(o.patient.phone)} className={`${action} bg-white/15 hover:bg-white/25`}>
+            <PhoneIcon />
+            Chiama
+          </a>
+        )}
+      </div>
+      <button type="button" onClick={onDone} className={`${action} mt-2 w-full bg-white text-lg text-primario-scuro hover:bg-primario-tenue`}>
+        <CheckIcon />
+        Segna come fatta
+      </button>
+    </section>
+  );
+}
+
+/** Una seduta in elenco: orario, nome e un cerchio da toccare per segnarla fatta. */
+function Row({
+  o,
+  visits,
+  today,
   onChange,
 }: {
   o: Occurrence;
   visits: VisitStats | undefined;
   today: string;
-  isNext: boolean;
   onChange: (status: SessionStatus) => void;
 }) {
   const done = o.status === "fatta";
   const cancelled = o.status === "annullata";
   const note = movedNote(o, today);
+  const v = visitsLabel(visits);
 
   return (
-    <li
-      className={`flex gap-4 rounded-2xl border p-4 ${
-        isNext
-          ? "border-primario bg-foglio shadow-[0_0_0_1px_var(--primario)]"
-          : done || cancelled
-            ? "border-linea bg-carta"
-            : "border-linea bg-foglio"
-      }`}
-    >
-      <div className="w-16 shrink-0">
-        <p
-          className={`cifre text-[1.625rem] leading-none font-bold ${
-            cancelled ? "text-grafite line-through" : done ? "text-grafite" : "text-inchiostro"
+    <li className={`flex items-center gap-3 py-3 pr-3 pl-4 ${done || cancelled ? "bg-carta/60" : ""}`}>
+      <p className={`cifre w-14 shrink-0 text-lg font-bold ${done || cancelled ? "text-grafite" : ""} ${cancelled ? "line-through" : ""}`}>
+        {o.time}
+      </p>
+      <Link href={`/pazienti/${o.patient.id}`} className="min-w-0 flex-1 py-1">
+        <span className={`block truncate font-bold ${done || cancelled ? "text-grafite" : ""}`}>{fullName(o.patient)}</span>
+        <span className="block truncate text-[0.875rem] text-grafite">
+          {cancelled ? "Annullata" : done ? "Fatta" : note ?? o.patient.address ?? v ?? o.patient.condition ?? ""}
+        </span>
+      </Link>
+      {!cancelled && (
+        <button
+          type="button"
+          onClick={() => onChange(done ? "programmata" : "fatta")}
+          aria-label={done ? `Segna ${fullName(o.patient)} come da fare` : `Segna ${fullName(o.patient)} come fatta`}
+          aria-pressed={done}
+          className={`tocco flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 ${
+            done ? "border-turchese bg-turchese text-white" : "border-linea text-transparent hover:border-turchese hover:text-turchese/50"
           }`}
         >
-          {o.time}
-        </p>
-        {isNext && <p className="mt-1.5 text-[0.8125rem] font-bold text-primario">Prossima</p>}
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <Link
-          href={`/pazienti/${o.patient.id}`}
-          className={`text-lg leading-snug font-bold underline-offset-4 hover:underline ${done || cancelled ? "text-grafite" : ""}`}
-        >
-          {fullName(o.patient)}
-        </Link>
-        {o.patient.condition && <p className="text-grafite">{o.patient.condition}</p>}
-        {visits && visits.total !== null && (
-          <p className="cifre text-[0.9375rem] text-grafite">
-            Accessi fatti: {visits.done} di {visits.total}
-            {visits.remaining === 0 && <span className="font-bold text-ambra">, finiti</span>}
-          </p>
-        )}
-        {note && <p className="mt-0.5 text-[0.9375rem] text-ambra">{note}</p>}
-
-        {cancelled ? (
-          <p className="mt-2 text-grafite">Annullata</p>
-        ) : done ? (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3">
-            <p className="flex items-center gap-1.5 font-bold text-turchese">
-              <CheckIcon />
-              Fatta
-            </p>
-            <button
-              type="button"
-              onClick={() => onChange("programmata")}
-              className="min-h-11 text-grafite underline underline-offset-4 hover:text-inchiostro"
-            >
-              Segna come da fare
-            </button>
-          </div>
-        ) : (
-          <>
-            <div className="mt-2 space-y-0.5">
-              {o.patient.address && (
-                <a
-                  href={mapsHref(o.patient.address)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="-ml-0.5 flex min-h-11 items-center gap-2 text-primario"
-                >
-                  <PinIcon />
-                  <span className="underline underline-offset-4">{o.patient.address}</span>
-                </a>
-              )}
-              {o.patient.phone && (
-                <a href={phoneHref(o.patient.phone)} className="-ml-0.5 flex min-h-11 items-center gap-2 text-primario">
-                  <SmallPhoneIcon />
-                  <span className="cifre underline underline-offset-4">{o.patient.phone}</span>
-                </a>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => onChange("fatta")}
-              className={`mt-3 flex min-h-13 w-full items-center justify-center gap-2 rounded-xl text-lg font-bold transition-colors ${
-                isNext
-                  ? "bg-primario text-white hover:bg-primario-scuro"
-                  : "bg-primario-tenue text-primario-scuro hover:bg-[#d0dff0]"
-              }`}
-            >
-              <CheckIcon />
-              Segna come fatta
-            </button>
-          </>
-        )}
-      </div>
+          <CheckIcon />
+        </button>
+      )}
     </li>
   );
 }

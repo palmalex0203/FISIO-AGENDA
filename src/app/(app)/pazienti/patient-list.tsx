@@ -84,7 +84,7 @@ export function PatientList({ patients }: { patients: PatientWithSlots[] }) {
               : "Nessun trattamento concluso."}
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-foglio">
+        <ul className="mt-4 divide-y divide-linea/70 overflow-hidden scheda">
           {shown.map((p) => (
             <li key={p.id}>
               <Link

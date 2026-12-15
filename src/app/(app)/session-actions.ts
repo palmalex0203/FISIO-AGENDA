@@ -84,12 +84,14 @@ export async function moveSession(ref: SessionRef, date: string, time: string): 
       .maybeSingle();
     if (error || !row) return FAIL;
 
+    // Spostare una seduta annullata è recuperarla: nel nuovo giorno torna da fare
+    const status = row.status === "annullata" ? "programmata" : row.status;
     const backToPlan =
-      row.status === "programmata" && row.planned_date === date && row.planned_time?.slice(0, 5) === time;
+      status === "programmata" && row.planned_date === date && row.planned_time?.slice(0, 5) === time;
 
     const result = backToPlan
       ? await supabase.from("sessions").delete().eq("id", row.id)
-      : await supabase.from("sessions").update({ date, start_time: time }).eq("id", row.id);
+      : await supabase.from("sessions").update({ date, start_time: time, status }).eq("id", row.id);
     if (result.error) return FAIL;
   } else {
     if (!ref.plannedDate || !isISODate(ref.plannedDate) || !ref.plannedTime || !TIME.test(ref.plannedTime)) {

@@ -52,7 +52,7 @@ export default async function AccessiPage() {
               )}
               <ul className="space-y-3">
                 {list.map(({ patient, stats }) => (
-                  <li key={patient.id} className="rounded-2xl border border-linea bg-foglio px-4 pt-1 pb-4">
+                  <li key={patient.id} className="scheda px-4 pt-1 pb-4">
                     <Link
                       href={`/pazienti/${patient.id}`}
                       className="flex min-h-12 items-center justify-between gap-3 font-bold"

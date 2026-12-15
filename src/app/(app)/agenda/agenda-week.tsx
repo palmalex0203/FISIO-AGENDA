@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
-import { CheckIcon, ChevronIcon } from "@/components/icons";
+import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
+import { CheckIcon } from "@/components/icons";
 import { inputBase } from "@/components/ui";
 import { addDays, formatDateLong } from "@/lib/dates";
 import { fullName } from "@/lib/format";
@@ -17,6 +17,10 @@ const refOf = (o: Occurrence): SessionRef => ({
   plannedTime: o.plannedTime,
 });
 
+const SHORT_DAYS = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+
+type Change = { key: string; status?: SessionStatus; date?: string; time?: string };
+
 export function AgendaWeek({
   monday,
   today,
@@ -26,141 +30,214 @@ export function AgendaWeek({
   today: string;
   occurrences: Occurrence[];
 }) {
-  // Una sola seduta aperta alla volta
-  const [openKey, setOpenKey] = useState<string | null>(null);
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-
-  return (
-    <div className="space-y-6">
-      {days.map((day) => {
-        const list = occurrences.filter((o) => o.date === day);
-        const isToday = day === today;
-        return (
-          <section key={day} aria-labelledby={`day-${day}`}>
-            <h2
-              id={`day-${day}`}
-              className={`mb-2 flex items-baseline gap-2 px-1 first-letter:uppercase ${isToday ? "text-primario" : ""}`}
-            >
-              <span className="font-bold first-letter:uppercase">{formatDateLong(day)}</span>
-              {isToday && <span className="text-[0.875rem] font-bold">oggi</span>}
-            </h2>
-            {list.length === 0 ? (
-              <p className="px-1 text-[0.9375rem] text-grafite">Nessuna seduta</p>
-            ) : (
-              <ul
-                className={`divide-y divide-linea overflow-hidden rounded-2xl border bg-foglio ${
-                  isToday ? "border-primario" : "border-linea"
-                }`}
-              >
-                {list.map((o) => (
-                  <AgendaItem
-                    key={o.key}
-                    o={o}
-                    open={openKey === o.key}
-                    onToggle={() => setOpenKey(openKey === o.key ? null : o.key)}
-                    onDone={() => setOpenKey(null)}
-                  />
-                ))}
-              </ul>
-            )}
-          </section>
-        );
-      })}
-    </div>
+  // Si apre su oggi se è in questa settimana, altrimenti sul primo giorno con sedute
+  const [day, setDay] = useState(() =>
+    days.includes(today) ? today : (days.find((d) => occurrences.some((o) => o.date === d)) ?? monday),
   );
-}
-
-function statusLabel(o: Occurrence): { text: string; className: string } | null {
-  if (o.status === "annullata") return { text: "Annullata", className: "text-grafite" };
-  if (o.status === "fatta") return { text: "Fatta", className: "text-turchese" };
-  if (o.moved) return { text: "Spostata", className: "text-ambra" };
-  return null;
-}
-
-function AgendaItem({
-  o,
-  open,
-  onToggle,
-  onDone,
-}: {
-  o: Occurrence;
-  open: boolean;
-  onToggle: () => void;
-  onDone: () => void;
-}) {
-  const [moving, setMoving] = useState(false);
-  const [date, setDate] = useState(o.date);
-  const [time, setTime] = useState(o.time);
+  const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string>();
-  const [pending, startTransition] = useTransition();
-  const label = statusLabel(o);
-  const cancelled = o.status === "annullata";
-  const panelId = `panel-${o.key}`;
 
-  function run(action: () => Promise<{ error?: string }>) {
+  // Ogni modifica si vede subito; se il salvataggio fallisce torna com'era
+  const [shown, apply] = useOptimistic(occurrences, (state, c: Change) =>
+    state
+      .map((o) => (o.key === c.key ? { ...o, ...c, moved: c.date !== undefined ? true : o.moved } : o))
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)),
+  );
+
+  function save(change: Change, action: () => Promise<{ error?: string }>) {
     setError(undefined);
+    setSelected(null);
     startTransition(async () => {
+      apply(change);
       const result = await action();
       if (result.error) setError(result.error);
-      else {
-        setMoving(false);
-        onDone();
-      }
     });
   }
 
-  const setStatus = (status: SessionStatus) => run(() => setSessionStatus(refOf(o), status));
+  const list = shown.filter((o) => o.date === day);
+  const current = shown.find((o) => o.key === selected) ?? null;
 
   return (
-    <li>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          onToggle();
-          setMoving(false);
-          setError(undefined);
-        }}
-        className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-carta"
-      >
-        <span className={`cifre w-14 shrink-0 text-lg font-bold ${cancelled ? "text-grafite line-through" : ""}`}>
-          {o.time}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className={`block truncate font-bold ${cancelled ? "text-grafite" : ""}`}>{fullName(o.patient)}</span>
-          {label && <span className={`block text-[0.875rem] font-bold ${label.className}`}>{label.text}</span>}
-        </span>
-        <span className={`text-grafite transition-transform ${open ? "rotate-90" : ""}`}>
-          <ChevronIcon />
-        </span>
-      </button>
+    <>
+      <div role="tablist" aria-label="Giorni della settimana" className="mb-5 grid grid-cols-7 gap-1.5">
+        {days.map((d, i) => {
+          const count = shown.filter((o) => o.date === d && o.status !== "annullata").length;
+          const active = d === day;
+          const isToday = d === today;
+          return (
+            <button
+              key={d}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={`${formatDateLong(d)}, ${count === 1 ? "1 seduta" : `${count} sedute`}`}
+              onClick={() => setDay(d)}
+              className={`tocco flex min-h-[4.5rem] flex-col items-center justify-center rounded-2xl ${
+                active
+                  ? "bg-primario text-white shadow-[0_8px_18px_-10px_rgb(8_58_114/0.8)]"
+                  : isToday
+                    ? "bg-foglio text-primario ring-2 ring-primario"
+                    : "bg-foglio text-inchiostro"
+              }`}
+            >
+              <span className={`text-[0.75rem] font-bold ${active ? "text-white/80" : "text-grafite"}`}>{SHORT_DAYS[i]}</span>
+              <span className="cifre text-lg leading-tight font-bold">{Number(d.slice(8))}</span>
+              <span className={`cifre text-[0.75rem] ${active ? "text-white/80" : count ? "text-grafite" : "text-transparent"}`}>
+                {count || "·"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-      {open && (
-        <div id={panelId} className="border-t border-linea bg-carta px-4 pt-3 pb-4">
+      <h2 className="mb-2 flex items-baseline justify-between px-1">
+        <span className="font-bold first-letter:uppercase">{formatDateLong(day)}</span>
+        {day === today && <span className="text-[0.875rem] font-bold text-primario">Oggi</span>}
+      </h2>
+
+      {error && (
+        <p role="alert" className="mb-3 rounded-xl bg-errore/10 px-4 py-3 text-errore">
+          {error}
+        </p>
+      )}
+
+      {list.length === 0 ? (
+        <p className="scheda px-5 py-6 text-center text-grafite">Nessuna seduta</p>
+      ) : (
+        <ul className="scheda divide-y divide-linea/70 overflow-hidden">
+          {list.map((o) => (
+            <li key={o.key} className="flex items-center pr-3">
+              <button
+                type="button"
+                onClick={() => setSelected(o.key)}
+                className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-3 pl-4 text-left"
+              >
+                <span
+                  className={`cifre w-14 shrink-0 text-lg font-bold ${
+                    o.status === "annullata" ? "text-grafite line-through" : o.status === "fatta" ? "text-grafite" : ""
+                  }`}
+                >
+                  {o.time}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate font-bold ${o.status !== "programmata" ? "text-grafite" : ""}`}>
+                    {fullName(o.patient)}
+                  </span>
+                  <StatusLine o={o} />
+                </span>
+              </button>
+              {o.status === "annullata" ? (
+                <span className="h-12 w-12 shrink-0 rounded-full border-2 border-dashed border-linea" aria-hidden />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const status = o.status === "fatta" ? "programmata" : "fatta";
+                    save({ key: o.key, status }, () => setSessionStatus(refOf(o), status));
+                  }}
+                  aria-label={o.status === "fatta" ? `Segna ${fullName(o.patient)} come da fare` : `Segna ${fullName(o.patient)} come fatta`}
+                  aria-pressed={o.status === "fatta"}
+                  className={`tocco flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 ${
+                    o.status === "fatta"
+                      ? "border-turchese bg-turchese text-white"
+                      : "border-linea text-transparent hover:border-turchese hover:text-turchese/50"
+                  }`}
+                >
+                  <CheckIcon />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <SessionSheet
+        o={current}
+        onClose={() => setSelected(null)}
+        onStatus={(o, status) => save({ key: o.key, status }, () => setSessionStatus(refOf(o), status))}
+        onMove={(o, date, time) =>
+          // Spostare una seduta annullata vuol dire recuperarla: torna da fare nel nuovo giorno
+          save({ key: o.key, date, time, status: "programmata" }, () => moveSession(refOf(o), date, time))
+        }
+      />
+    </>
+  );
+}
+
+function StatusLine({ o }: { o: Occurrence }) {
+  if (o.status === "annullata") return <span className="block text-[0.875rem] text-grafite">Annullata</span>;
+  if (o.status === "fatta") return <span className="block text-[0.875rem] font-bold text-turchese">Fatta</span>;
+  if (o.moved) return <span className="block text-[0.875rem] font-bold text-ambra">Spostata</span>;
+  return o.patient.address ? <span className="block truncate text-[0.875rem] text-grafite">{o.patient.address}</span> : null;
+}
+
+/** Pannello dal basso con le azioni sulla seduta scelta. */
+function SessionSheet({
+  o,
+  onClose,
+  onStatus,
+  onMove,
+}: {
+  o: Occurrence | null;
+  onClose: () => void;
+  onStatus: (o: Occurrence, status: SessionStatus) => void;
+  onMove: (o: Occurrence, date: string, time: string) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [moving, setMoving] = useState(false);
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (o && !dialog.open) {
+      setMoving(false);
+      setDate(o.date);
+      setTime(o.time);
+      dialog.showModal();
+    } else if (!o && dialog.open) dialog.close();
+  }, [o]);
+
+  const btn = "tocco flex min-h-14 items-center justify-center gap-2 rounded-2xl text-lg font-bold";
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose(); // tocco fuori dal pannello
+      }}
+      aria-label={o ? `Seduta di ${fullName(o.patient)}` : "Seduta"}
+      className="pannello fixed inset-x-0 top-auto bottom-0 m-0 mx-auto w-full max-w-xl rounded-t-[1.75rem] bg-foglio p-0 text-inchiostro"
+    >
+      {o && (
+        <div className="px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-linea" aria-hidden />
+          <p className="text-[0.9375rem] font-bold text-grafite first-letter:uppercase">
+            {formatDateLong(o.date)} · <span className="cifre">{o.time}</span>
+          </p>
+          <h2 className="text-[1.5rem] leading-tight font-bold">{fullName(o.patient)}</h2>
+          {o.patient.condition && <p className="mt-0.5 line-clamp-2 text-grafite">{o.patient.condition}</p>}
           {o.moved && o.plannedDate && o.plannedTime && (
-            <p className="mb-3 text-[0.9375rem] text-grafite">
+            <p className="mt-2 text-[0.9375rem] text-ambra">
               Prevista {formatDateLong(o.plannedDate)} alle {o.plannedTime}
-            </p>
-          )}
-
-          {error && (
-            <p role="alert" className="mb-3 rounded-xl bg-errore/10 px-3 py-2 text-errore">
-              {error}
             </p>
           )}
 
           {moving ? (
             <form
+              className="mt-5"
               onSubmit={(e) => {
                 e.preventDefault();
-                run(() => moveSession(refOf(o), date, time));
+                onMove(o, date, time);
               }}
             >
               <div className="grid grid-cols-[1fr_auto] gap-3">
                 <label className="block">
                   <span className="font-bold">Giorno</span>
-                  <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={`${inputBase} h-12`} />
+                  <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={`${inputBase} h-14`} />
                 </label>
                 <label className="block">
                   <span className="font-bold">Ora</span>
@@ -170,83 +247,55 @@ function AgendaItem({
                     step={300}
                     value={time}
                     onChange={(e) => setTime(e.target.value)}
-                    className={`${inputBase} cifre h-12 w-32!`}
+                    className={`${inputBase} cifre h-14 w-32!`}
                   />
                 </label>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setMoving(false)}
-                  className="min-h-12 rounded-xl border border-linea bg-foglio font-bold"
-                >
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setMoving(false)} className={`${btn} bg-carta`}>
                   Indietro
                 </button>
-                <button
-                  type="submit"
-                  disabled={pending}
-                  className="min-h-12 rounded-xl bg-primario font-bold text-white disabled:opacity-60"
-                >
-                  {pending ? "Salvataggio…" : "Sposta seduta"}
+                <button type="submit" className={`${btn} bg-primario text-white`}>
+                  Sposta
                 </button>
               </div>
             </form>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              {cancelled ? (
-                <button type="button" disabled={pending} onClick={() => setStatus("programmata")} className={panelBtn}>
-                  Ripristina seduta
+            <div className="mt-5 grid grid-cols-2 gap-2">
+              {o.status === "annullata" ? (
+                <>
+                  <button type="button" onClick={() => setMoving(true)} className={`${btn} col-span-2 bg-primario text-white`}>
+                    Recupera in un altro giorno
+                  </button>
+                  <button type="button" onClick={() => onStatus(o, "programmata")} className={`${btn} col-span-2 bg-carta`}>
+                    Ripristina com&apos;era
+                  </button>
+                </>
+              ) : o.status === "fatta" ? (
+                <button type="button" onClick={() => onStatus(o, "programmata")} className={`${btn} col-span-2 bg-carta`}>
+                  Segna come da fare
                 </button>
               ) : (
                 <>
-                  {o.status === "fatta" ? (
-                    <button type="button" disabled={pending} onClick={() => setStatus("programmata")} className={panelBtn}>
-                      Segna come da fare
-                    </button>
-                  ) : (
-                    <button type="button" disabled={pending} onClick={() => setStatus("fatta")} className={panelBtn}>
-                      <CheckIcon />
-                      Fatta
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    disabled={pending}
-                    onClick={() => {
-                      setDate(o.date);
-                      setTime(o.time);
-                      setMoving(true);
-                    }}
-                    className={panelBtn}
-                  >
+                  <button type="button" onClick={() => onStatus(o, "fatta")} className={`${btn} col-span-2 bg-turchese text-white`}>
+                    <CheckIcon />
+                    Segna come fatta
+                  </button>
+                  <button type="button" onClick={() => setMoving(true)} className={`${btn} bg-primario-tenue text-primario-scuro`}>
                     Sposta
                   </button>
-                  {o.status !== "fatta" && (
-                    <button
-                      type="button"
-                      disabled={pending}
-                      onClick={() => setStatus("annullata")}
-                      className={`${panelBtn} col-span-2 text-errore`}
-                    >
-                      Annulla seduta
-                    </button>
-                  )}
+                  <button type="button" onClick={() => onStatus(o, "annullata")} className={`${btn} bg-errore/10 text-errore`}>
+                    Annulla
+                  </button>
                 </>
               )}
-              <Link
-                href={`/pazienti/${o.patient.id}`}
-                className="col-span-2 flex min-h-11 items-center justify-center text-primario underline underline-offset-4"
-              >
-                Apri la scheda di {o.patient.first_name}
+              <Link href={`/pazienti/${o.patient.id}`} className={`${btn} col-span-2 text-primario underline underline-offset-4`}>
+                Apri la scheda
               </Link>
             </div>
           )}
         </div>
       )}
-    </li>
+    </dialog>
   );
 }
-
-const panelBtn =
-  "flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-linea bg-foglio px-3 font-bold " +
-  "transition-colors hover:border-primario disabled:opacity-60";

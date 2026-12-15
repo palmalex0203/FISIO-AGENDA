@@ -41,7 +41,7 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
       <ContactActions phone={p.phone} address={p.address} />
 
       <h2 className="mt-7 mb-2 px-1 font-bold">Sedute</h2>
-      <div className="rounded-2xl border border-linea bg-foglio">
+      <div className="scheda">
         {p.patient_slots.length === 0 ? (
           <p className="px-4 py-3 text-grafite">Nessun giorno fisso.</p>
         ) : (
@@ -64,14 +64,14 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
       {visits && (
         <>
           <h2 className="mt-7 mb-2 px-1 font-bold">Accessi</h2>
-          <div className="rounded-2xl border border-linea bg-foglio px-4 py-3">
+          <div className="scheda px-4 py-3">
             <VisitProgress stats={visits} endDate={p.end_date} active={active} />
           </div>
         </>
       )}
 
       <h2 className="mt-7 mb-2 px-1 font-bold">Trattamento</h2>
-      <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
+      <dl className="divide-y divide-linea/70 scheda">
         <Row label="Cooperativa">
           {p.cooperative ?? <span className="text-grafite">Non indicata</span>}
         </Row>
@@ -92,7 +92,7 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
       </dl>
 
       <h2 className="mt-7 mb-2 px-1 font-bold">Contatti</h2>
-      <dl className="divide-y divide-linea rounded-2xl border border-linea bg-foglio">
+      <dl className="divide-y divide-linea/70 scheda">
         <Row label="Data di nascita">
           {p.birth_date ? (
             <>
@@ -138,7 +138,7 @@ export default async function PazientePage({ params }: { params: Promise<{ id: s
       {p.notes && (
         <>
           <h2 className="mt-7 mb-2 px-1 font-bold">Note</h2>
-          <p className="whitespace-pre-line rounded-2xl border border-linea bg-foglio px-4 py-3">{p.notes}</p>
+          <p className="whitespace-pre-line scheda px-4 py-3">{p.notes}</p>
         </>
       )}
 

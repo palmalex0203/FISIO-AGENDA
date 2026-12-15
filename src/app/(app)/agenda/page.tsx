@@ -6,7 +6,7 @@ import { getOccurrences } from "@/lib/sessions";
 import { AgendaWeek } from "./agenda-week";
 
 const navBtn =
-  "flex h-12 w-12 items-center justify-center rounded-xl border border-linea bg-foglio text-inchiostro hover:border-primario hover:text-primario";
+  "scheda tocco flex h-12 w-12 items-center justify-center text-inchiostro hover:text-primario";
 
 export default async function AgendaPage({
   searchParams,
@@ -26,7 +26,7 @@ export default async function AgendaPage({
   return (
     <>
       <header className="mb-5">
-        <h1 className="text-[1.75rem] font-bold leading-tight">Agenda</h1>
+        <h1 className="text-[2rem] leading-tight font-bold tracking-tight">Agenda</h1>
         <div className="mt-3 flex items-center gap-2">
           <Link href={weekHref(addDays(monday, -7))} className={navBtn} aria-label="Settimana precedente">
             <BackIcon />
@@ -60,7 +60,7 @@ export default async function AgendaPage({
           {toRecover.length > 0 && (
             <section
               aria-labelledby="da-recuperare"
-              className="mb-6 rounded-2xl border border-ambra/35 bg-ambra-tenue px-4 py-3"
+              className="mb-5 rounded-[1.25rem] bg-ambra-tenue px-4 py-3"
             >
               <h2 id="da-recuperare" className="font-bold text-ambra">
                 Da recuperare in questa settimana
@@ -73,11 +73,11 @@ export default async function AgendaPage({
                 ))}
               </ul>
               <p className="mt-1 text-[0.9375rem] text-grafite">
-                Apri la seduta annullata e usa «Sposta» per rifarla in un altro giorno della settimana.
+                Tocca la seduta annullata e scegli «Recupera in un altro giorno».
               </p>
             </section>
           )}
-          <AgendaWeek monday={monday} today={today} occurrences={occurrences} />
+          <AgendaWeek key={monday} monday={monday} today={today} occurrences={occurrences} />
         </>
       )}
     </>

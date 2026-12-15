@@ -50,6 +50,48 @@ body {
   line-height: 1.5;
 }
 
+/* Superficie standard: bianca, angoli morbidi, ombra leggera al posto dei bordi */
+.scheda {
+  background: var(--foglio);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px rgb(19 35 59 / 0.05),
+    0 6px 20px -10px rgb(19 35 59 / 0.18);
+}
+
+/* Segnaposto grigio che pulsa mentre la pagina arriva */
+.attesa {
+  background: linear-gradient(90deg, #e4eaf1 0%, #eef2f7 50%, #e4eaf1 100%);
+  background-size: 200% 100%;
+  animation: attesa 1.2s ease-in-out infinite;
+  border-radius: 0.75rem;
+}
+@keyframes attesa {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* Pannello che sale dal basso (azioni su una seduta) */
+dialog.pannello[open] {
+  animation: sale 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+dialog.pannello::backdrop {
+  background: rgb(19 35 59 / 0.45);
+}
+@keyframes sale {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Il tocco dà un piccolo riscontro visivo */
+.tocco {
+  transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.tocco:active {
+  transform: scale(0.97);
+}
+
 /* Gli orari si allineano in colonna */
 .cifre {
   font-variant-numeric: tabular-nums;

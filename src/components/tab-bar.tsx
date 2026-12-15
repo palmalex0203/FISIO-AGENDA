@@ -76,7 +76,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Sezioni"
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-linea bg-foglio/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-20 bg-foglio/90 pb-[env(safe-area-inset-bottom)] shadow-[0_-1px_0_rgb(19_35_59/0.06),0_-8px_24px_-12px_rgb(19_35_59/0.18)] backdrop-blur-md"
     >
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map((tab) => {
@@ -85,14 +85,15 @@ export function TabBar() {
             <li key={tab.href}>
               <Link
                 href={tab.href}
+                prefetch={true}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 text-[0.8125rem] ${
+                className={`tocco flex min-h-16 flex-col items-center justify-center gap-0.5 pt-1.5 pb-1 text-[0.8125rem] ${
                   active ? "font-bold text-primario" : "text-grafite"
                 }`}
               >
                 <span
                   className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
-                    active ? "bg-primario-tenue" : ""
+                    active ? "bg-primario text-white" : ""
                   }`}
                 >
                   <span className="h-6 w-6">{tab.icon}</span>
